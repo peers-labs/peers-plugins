@@ -15,8 +15,8 @@
     },
     "type": {
       "type": "string",
-      "enum": ["applet", "storefront", "agent", "skill"],
-      "description": "Plugin kind. applet = Lynx applet; storefront = privileged self-rendering store UI; agent/skill = future agent plugin packages."
+      "enum": ["applet", "storefront", "skill", "agent", "mcp", "provider"],
+      "description": "Plugin kind. applet = Lynx UI applet; storefront = privileged self-rendering store UI; skill = markdown instruction package; agent = agent configuration package; mcp = MCP server descriptor; provider = native model/runtime provider (Station-managed). Builtin tool contracts are not installable plugins; retired custom HTTP plugins must not be reintroduced."
     },
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
