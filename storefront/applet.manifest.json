@@ -1,0 +1,32 @@
+{
+  "id": "peers.storefront",
+  "name": "Peers Plugin Store",
+  "description": "Self-rendering plugin storefront.",
+  "author": "Peers Touch",
+  "version": "0.1.0",
+  "minPlatformVersion": "0.1.0",
+  "targets": ["desktop", "web", "android", "ios"],
+  "entries": { "lynx": "main.lynx.bundle" },
+  "load": {
+    "desktop": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "web": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "android": { "type": "lynx-native", "entry": "main.lynx.bundle" },
+    "ios": { "type": "lynx-native", "entry": "main.lynx.bundle" }
+  },
+  "bridge": { "protocol": "peers-touch.applet.bridge", "version": "1.0.0" },
+  "permissions": [
+    "app.getContext",
+    "lifecycle.reportReady",
+    "ui.showToast",
+    "telemetry.track",
+    "store.listSources",
+    "store.listEntries",
+    "store.addSource",
+    "store.install",
+    "store.uninstall"
+  ],
+  "capabilities": ["store"],
+  "services": [],
+  "skills": [],
+  "platformPermissions": ["store:read", "store:install"]
+}

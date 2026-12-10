@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.rspeedy/
+.artifacts/
+*.log
+.DS_Store
+Thumbs.db

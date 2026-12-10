@@ -1,0 +1,30 @@
+{
+  "id": "peers.hello",
+  "name": "Hello",
+  "description": "Minimal Lynx applet for the Peers git plugin store.",
+  "author": "Peers Touch",
+  "version": "0.1.0",
+  "minPlatformVersion": "0.1.0",
+  "targets": ["desktop", "web", "android", "ios"],
+  "entries": { "lynx": "main.lynx.bundle" },
+  "load": {
+    "desktop": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "web": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "android": { "type": "lynx-native", "entry": "main.lynx.bundle" },
+    "ios": { "type": "lynx-native", "entry": "main.lynx.bundle" }
+  },
+  "bridge": { "protocol": "peers-touch.applet.bridge", "version": "1.0.0" },
+  "permissions": [
+    "app.getContext",
+    "lifecycle.reportReady",
+    "storage.get",
+    "storage.set",
+    "ui.showToast",
+    "telemetry.track",
+    "telemetry.reportError"
+  ],
+  "capabilities": [],
+  "services": [],
+  "skills": [],
+  "platformPermissions": ["storage:applet", "ui:feedback", "telemetry:track"]
+}

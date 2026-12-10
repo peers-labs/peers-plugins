@@ -1,0 +1,15 @@
+# Release artifacts must keep exact bytes on every host so sha256 integrity
+# checks stay stable across Windows/macOS/Linux checkouts.
+*.lynx.bundle binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.wasm binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
