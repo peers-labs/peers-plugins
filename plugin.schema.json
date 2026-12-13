@@ -83,6 +83,32 @@
           "description": "Whether an explicit per-installation user consent grant is required before the binding is used."
         }
       }
+    },
+    "runtimes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "D16 composite runtime bindings. When present the package installs as one transaction; each binding (UI/backend/agent) gets independent consent.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["runtimeId", "sourceDir"],
+        "properties": {
+          "runtimeId": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["lynx", "agent-package", "native", "process", "sidecar", "remote"] },
+          "binding": { "type": "string", "enum": ["B0-content", "B1-sandboxed-ui", "B2-process", "B3-spi"] },
+          "sourceDir": { "type": "string", "minLength": 1 },
+          "capabilities": { "type": "array", "items": { "type": "string" } },
+          "backend": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["topology"],
+            "properties": {
+              "topology": { "type": "string", "enum": ["local-process", "sidecar", "remote"] },
+              "baseUrl": { "type": "string" }
+            }
+          }
+        }
+      }
     }
   },
   "allOf": [
