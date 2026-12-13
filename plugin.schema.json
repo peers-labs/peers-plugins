@@ -65,6 +65,24 @@
       "type": "array",
       "description": "Extra privileged capability groups requested by this plugin (e.g. store.* for the storefront).",
       "items": { "type": "string" }
+    },
+    "agentBinding": {
+      "type": "object",
+      "description": "D14 explicit applet/plugin-to-Agent binding. The Host resolves agentRef to a user-authorised Agent and never trusts an agent id supplied by request params.",
+      "additionalProperties": false,
+      "required": ["agentRef"],
+      "properties": {
+        "agentRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A capability/agent id, or the literal 'default' for the user's default Agent."
+        },
+        "requireConsent": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether an explicit per-installation user consent grant is required before the binding is used."
+        }
+      }
     }
   },
   "allOf": [
