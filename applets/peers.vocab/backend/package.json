@@ -1,0 +1,11 @@
+{
+  "name": "peers-vocab-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent SRS backend process for peers.vocab (D17 local-process).",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

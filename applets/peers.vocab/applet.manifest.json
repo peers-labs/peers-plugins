@@ -1,0 +1,38 @@
+{
+  "id": "peers.vocab",
+  "name": "Vocab",
+  "description": "Spaced-repetition vocabulary cards.",
+  "author": "Peers Touch",
+  "version": "0.1.0",
+  "minPlatformVersion": "0.1.0",
+  "targets": ["desktop", "web", "android", "ios"],
+  "entries": { "lynx": "main.lynx.bundle" },
+  "load": {
+    "desktop": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "web": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "android": { "type": "lynx-native", "entry": "main.lynx.bundle" },
+    "ios": { "type": "lynx-native", "entry": "main.lynx.bundle" }
+  },
+  "bridge": { "protocol": "peers-touch.applet.bridge", "version": "1.0.0" },
+  "permissions": [
+    "app.getContext",
+    "lifecycle.reportReady",
+    "storage.get",
+    "storage.set",
+    "network.request",
+    "ui.showToast"
+  ],
+  "capabilities": ["storage.get", "storage.set", "agent.send"],
+  "services": [
+    {
+      "id": "vocab-backend",
+      "kind": "http",
+      "binding": "dev-override",
+      "allowedMethods": ["GET", "POST"],
+      "allowedPaths": ["/health", "/sync/cards", "/sync/cards/*/grade", "/sync/due"],
+      "streaming": false
+    }
+  ],
+  "skills": [],
+  "platformPermissions": ["storage:applet", "network:local-backend", "ui:feedback"]
+}

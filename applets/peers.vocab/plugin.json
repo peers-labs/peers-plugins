@@ -1,0 +1,39 @@
+{
+  "schema": "peers.plugin/v1",
+  "id": "peers.vocab",
+  "type": "applet",
+  "name": "Vocab",
+  "description": "Spaced-repetition vocabulary cards with an independent SRS backend, Lynx UI and Agent example sentences.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "authors": [{ "name": "Peers Touch" }],
+  "platforms": ["desktop", "web", "android", "ios"],
+  "tags": ["education", "composite", "official"],
+  "runtime": { "kind": "lynx", "sourceDir": "ui" },
+  "capabilities": ["storage.get", "storage.set", "agent.send"],
+  "agentBinding": { "agentRef": "default", "requireConsent": true },
+  "runtimes": [
+    {
+      "runtimeId": "ui",
+      "kind": "lynx",
+      "binding": "B1-sandboxed-ui",
+      "sourceDir": "ui",
+      "capabilities": ["storage.get", "storage.set"]
+    },
+    {
+      "runtimeId": "backend",
+      "kind": "process",
+      "binding": "B2-process",
+      "sourceDir": "backend",
+      "backend": { "topology": "local-process" },
+      "capabilities": []
+    },
+    {
+      "runtimeId": "agent",
+      "kind": "agent-package",
+      "binding": "B0-content",
+      "sourceDir": "agent",
+      "capabilities": ["agent.send"]
+    }
+  ]
+}
