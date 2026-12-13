@@ -1,0 +1,61 @@
+{
+  "id": "peers.dashboard",
+  "name": "Peers Dashboard",
+  "description": "Privileged owner/admin overview and plugin management surface.",
+  "author": "Peers Touch",
+  "version": "0.1.0",
+  "minPlatformVersion": "0.1.0",
+  "targets": ["desktop", "web", "android", "ios"],
+  "entries": { "lynx": "main.lynx.bundle" },
+  "load": {
+    "desktop": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "web": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "android": { "type": "lynx-native", "entry": "main.lynx.bundle" },
+    "ios": { "type": "lynx-native", "entry": "main.lynx.bundle" }
+  },
+  "bridge": { "protocol": "peers-touch.applet.bridge", "version": "1.0.0" },
+  "permissions": [
+    "app.getContext",
+    "lifecycle.reportReady",
+    "network.request",
+    "ui.showToast"
+  ],
+  "capabilities": [
+    "admin.overview.read",
+    "admin.plugins.read",
+    "admin.plugins.install",
+    "admin.plugins.uninstall",
+    "admin.gateway.revoke"
+  ],
+  "services": [
+    {
+      "id": "plugin-gateway",
+      "kind": "http",
+      "binding": "station-resolved",
+      "allowedMethods": ["GET", "POST"],
+      "allowedPaths": [
+        "/api/v1/extensibility/overview",
+        "/api/v1/extensibility/plugins",
+        "/api/v1/extensibility/plugins/install",
+        "/api/v1/extensibility/plugins/uninstall",
+        "/api/v1/extensibility/revocations"
+      ],
+      "publicPathPrefix": "/api/v1/extensibility",
+      "stationPathPrefix": "/extensibility",
+      "streaming": false
+    }
+  ],
+  "skills": [],
+  "platformPermissions": ["network:gateway", "ui:feedback"],
+  "admin": {
+    "requiredRole": "admin",
+    "requiredTrust": "L0-official",
+    "delegatedScopes": [
+      "admin.overview.read",
+      "admin.plugins.read",
+      "admin.plugins.install",
+      "admin.plugins.uninstall",
+      "admin.gateway.revoke"
+    ]
+  }
+}

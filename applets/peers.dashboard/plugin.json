@@ -1,0 +1,21 @@
+{
+  "schema": "peers.plugin/v1",
+  "id": "peers.dashboard",
+  "type": "applet",
+  "name": "Peers Dashboard",
+  "description": "Official privileged management surface: read-only Station/plugin overview and plugin management. Requires owner/admin and the admin.* gateway scope.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "authors": [{ "name": "Peers Touch" }],
+  "platforms": ["desktop", "web", "android", "ios"],
+  "tags": ["official", "admin", "dashboard"],
+  "runtime": { "kind": "lynx", "sourceDir": "frontend" },
+  "release": { "manifest": "manifest.json", "compatManifest": "applet.json", "entry": "main.lynx.bundle" },
+  "capabilities": [
+    "admin.overview.read",
+    "admin.plugins.read",
+    "admin.plugins.install",
+    "admin.plugins.uninstall",
+    "admin.gateway.revoke"
+  ]
+}
