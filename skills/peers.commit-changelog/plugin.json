@@ -1,0 +1,13 @@
+{
+  "schema": "peers.plugin/v1",
+  "id": "peers.commit-changelog",
+  "type": "skill",
+  "name": "Commit Changelog",
+  "version": "0.1.0",
+  "description": "把一段区间内的提交整理成面向用户的更新日志与评审清单。用于发布准备、release notes、PR 描述与版本回顾。",
+  "license": "MIT",
+  "authors": [{ "name": "Peers Touch" }],
+  "platforms": ["desktop", "web", "android", "ios"],
+  "tags": ["changelog", "release", "writing", "official"],
+  "runtime": { "kind": "agent-package", "sourceDir": "skills/commit-changelog" }
+}
