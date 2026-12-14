@@ -1,0 +1,22 @@
+{
+  "name": "@peers-plugins/dashboard-applet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rspeedy build",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/dashboard-model.test.ts src/dashboard-gateway.test.ts"
+  },
+  "dependencies": {
+    "@lynx-js/react": "^0.121.0",
+    "@peers-touch/applet-sdk": "0.1.0"
+  },
+  "devDependencies": {
+    "@lynx-js/react-rsbuild-plugin": "^0.16.2",
+    "@lynx-js/rspeedy": "^0.14.4",
+    "@lynx-js/types": "^3.9.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.3"
+  }
+}

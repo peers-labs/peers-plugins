@@ -41,7 +41,7 @@
         "/api/v1/extensibility/revocations"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
-      "stationPathPrefix": "/extensibility",
+      "stationPathPrefix": "/api/v1/extensibility",
       "streaming": false
     }
   ],

@@ -24,8 +24,14 @@ export interface PluginRow {
   type: string;
   state: 'installed' | 'enabled' | 'disabled';
   trust: 'L0-official' | 'L1-verified' | 'L2-community' | 'L3-untrusted';
-  runtimeCount: number;
+  /** Host-kernel runtime count. The Station admin policy projection does not
+   *  carry runtimes[], so the gateway mapper leaves this undefined and the UI
+   *  omits the column rather than reporting a fabricated zero. */
+  runtimeCount?: number;
   consentPending: number;
+  /** Station catalog installation key used by revoke/uninstall actions. */
+  installationId?: string;
+  capabilities?: string[];
 }
 
 export interface DashboardViewModel {
