@@ -6,10 +6,10 @@
   "version": "0.1.0",
   "minPlatformVersion": "0.1.0",
   "targets": ["desktop", "web", "android", "ios"],
-  "entries": { "lynx": "main.lynx.bundle" },
+  "entries": { "lynx": "main.lynx.bundle", "web": "main.web.bundle" },
   "load": {
-    "desktop": { "type": "lynx-web", "entry": "main.lynx.bundle" },
-    "web": { "type": "lynx-web", "entry": "main.lynx.bundle" },
+    "desktop": { "type": "lynx-web", "entry": "main.web.bundle" },
+    "web": { "type": "lynx-web", "entry": "main.web.bundle" },
     "android": { "type": "lynx-native", "entry": "main.lynx.bundle" },
     "ios": { "type": "lynx-native", "entry": "main.lynx.bundle" }
   },
