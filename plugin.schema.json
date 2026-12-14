@@ -104,10 +104,28 @@
             "required": ["topology"],
             "properties": {
               "topology": { "type": "string", "enum": ["local-process", "sidecar", "remote"] },
-              "baseUrl": { "type": "string" }
+              "baseUrl": { "type": "string", "description": "http(s) origin for remote/sidecar; loopback origin for local-process." },
+              "hints": {
+                "type": "object",
+                "additionalProperties": { "type": "string" },
+                "description": "Reserved additive transport/port/health-path/region hints (UEA-D17 BackendEndpoint.hints)."
+              }
             }
           }
         }
+      }
+    },
+    "trust": {
+      "type": "object",
+      "description": "UEA-D17 reserved TrustGrant placeholder for the platform↔plugin-backend trust relationship. The full pre-registered-client + one-time-code/signature exchange (WeChat/Douyin open-platform style) is a later increment; this descriptor only reserves the non-secret grant shape. One-time authorization codes and signature material are exchanged at runtime and MUST NEVER be authored into plugin.json.",
+      "additionalProperties": false,
+      "required": ["grantId", "clientId"],
+      "properties": {
+        "grantId": { "type": "string", "minLength": 1, "description": "Stable id of the platform-issued trust grant." },
+        "clientId": { "type": "string", "minLength": 1, "description": "Pre-registered plugin-backend credential id." },
+        "scopes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Narrow method/path/resource scopes this backend grant may use." },
+        "expiresAtUnixSeconds": { "type": "integer", "minimum": 0, "description": "Optional grant expiry (unix seconds). Short-lived grants are preferred." },
+        "revocable": { "type": "boolean", "default": true, "description": "Whether the grant can be revoked by the Station/Host at any time." }
       }
     }
   },
