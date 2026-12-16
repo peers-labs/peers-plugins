@@ -1,0 +1,10 @@
+{
+  "name": "@peers-plugins/tap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Official Peers plugin tap: applets, skills, MCP servers and providers. Run `node build-plugins.mjs` after installing each package's dependencies to promote runnable bundles to the package roots.",
+  "scripts": {
+    "build:plugins": "node build-plugins.mjs"
+  },
+  "license": "MIT"
+}

@@ -3,8 +3,17 @@ import { sdk } from '@peers-touch/applet-sdk';
 // Cross-type store contract. These method names are the Host-side privileged
 // capability surface (store.*) implemented by the Desktop/Mobile plugin-source
 // gateway. The storefront is a first-party package granted these permissions.
-
-export type PluginType = 'applet' | 'storefront' | 'agent' | 'skill';
+//
+// PluginType mirrors the authoritative Rust `install::records::PluginType`
+// enum (serde lowercase). Keep the two in parity; the Host is the source of
+// truth and may return every variant below.
+export type PluginType =
+  | 'applet'
+  | 'storefront'
+  | 'agent'
+  | 'skill'
+  | 'mcp'
+  | 'provider';
 
 export interface StoreSource {
   id: string;
@@ -41,10 +50,10 @@ export const storeGateway = {
     return sdk.invoke<StoreEntry[]>('store.listEntries', { sourceId });
   },
   addSource(url: string): Promise<StoreSource> {
-    return sdk.invoke<StoreSource>('store.addSource', {
-      url,
-      branch: 'frontend-release',
-    });
+    // Do not pin a branch here: the Host resolves the tap's default HEAD (or a
+    // caller-supplied ref via the management surface). Hardcoding a release
+    // branch for every URL made third-party taps fail checkout.
+    return sdk.invoke<StoreSource>('store.addSource', { url });
   },
   install(entry: StoreEntry): Promise<InstallResult> {
     return sdk.invoke<InstallResult>('store.install', {
