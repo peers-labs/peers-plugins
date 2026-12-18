@@ -98,4 +98,19 @@ if (failed > 0) {
   console.error(`build-plugins: ${failed} package(s) failed`);
   process.exit(1);
 }
+
+// The Host contract requires manifest.integrity.files hashes for the promoted
+// entries; regenerate them from the final root bundles so a fresh git clone
+// install passes the fail-closed adoption gate.
+const integrity = spawnSync(process.execPath, [path.join(repoRoot, 'emit-integrity.mjs')], {
+  cwd: repoRoot,
+  encoding: 'utf8',
+});
+if (integrity.status !== 0) {
+  console.error(integrity.stdout ?? '');
+  console.error(integrity.stderr ?? '');
+  process.exit(1);
+}
+process.stdout.write(integrity.stdout ?? '');
+
 console.log('build-plugins: all packages ready');
