@@ -5,15 +5,38 @@
   "author": "Peers Touch",
   "version": "0.1.0",
   "minPlatformVersion": "0.1.0",
-  "targets": ["desktop", "web", "android", "ios"],
-  "entries": { "lynx": "main.lynx.bundle", "web": "main.web.bundle" },
-  "load": {
-    "desktop": { "type": "lynx-web", "entry": "main.web.bundle" },
-    "web": { "type": "lynx-web", "entry": "main.web.bundle" },
-    "android": { "type": "lynx-native", "entry": "main.lynx.bundle" },
-    "ios": { "type": "lynx-native", "entry": "main.lynx.bundle" }
+  "targets": [
+    "desktop",
+    "web",
+    "android",
+    "ios"
+  ],
+  "entries": {
+    "lynx": "main.lynx.bundle",
+    "web": "main.web.bundle"
   },
-  "bridge": { "protocol": "peers-touch.applet.bridge", "version": "1.0.0" },
+  "load": {
+    "desktop": {
+      "type": "lynx-web",
+      "entry": "main.web.bundle"
+    },
+    "web": {
+      "type": "lynx-web",
+      "entry": "main.web.bundle"
+    },
+    "android": {
+      "type": "lynx-native",
+      "entry": "main.lynx.bundle"
+    },
+    "ios": {
+      "type": "lynx-native",
+      "entry": "main.lynx.bundle"
+    }
+  },
+  "bridge": {
+    "protocol": "peers-touch.applet.bridge",
+    "version": "1.0.0"
+  },
   "permissions": [
     "app.getContext",
     "lifecycle.reportReady",
@@ -32,7 +55,10 @@
       "id": "plugin-gateway",
       "kind": "http",
       "binding": "station-resolved",
-      "allowedMethods": ["GET", "POST"],
+      "allowedMethods": [
+        "GET",
+        "POST"
+      ],
       "allowedPaths": [
         "/api/v1/extensibility/overview",
         "/api/v1/extensibility/plugins",
@@ -46,7 +72,10 @@
     }
   ],
   "skills": [],
-  "platformPermissions": ["network:gateway", "ui:feedback"],
+  "platformPermissions": [
+    "network:gateway",
+    "ui:feedback"
+  ],
   "admin": {
     "requiredRole": "admin",
     "requiredTrust": "L0-official",
@@ -57,5 +86,12 @@
       "admin.plugins.uninstall",
       "admin.gateway.revoke"
     ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "files": {
+      "main.lynx.bundle": "sha256:62feac830415da9482cd33e77e7da987367a6b7dfd930e6d3fcd5040e03f6412",
+      "main.web.bundle": "sha256:abd011337f645be1fb744e9f0583388bed6cbb480963107abf872d203692c029"
+    }
   }
 }

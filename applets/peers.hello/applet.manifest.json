@@ -5,15 +5,38 @@
   "author": "Peers Touch",
   "version": "0.1.0",
   "minPlatformVersion": "0.1.0",
-  "targets": ["desktop", "web", "android", "ios"],
-  "entries": { "lynx": "main.lynx.bundle", "web": "main.web.bundle" },
-  "load": {
-    "desktop": { "type": "lynx-web", "entry": "main.web.bundle" },
-    "web": { "type": "lynx-web", "entry": "main.web.bundle" },
-    "android": { "type": "lynx-native", "entry": "main.lynx.bundle" },
-    "ios": { "type": "lynx-native", "entry": "main.lynx.bundle" }
+  "targets": [
+    "desktop",
+    "web",
+    "android",
+    "ios"
+  ],
+  "entries": {
+    "lynx": "main.lynx.bundle",
+    "web": "main.web.bundle"
   },
-  "bridge": { "protocol": "peers-touch.applet.bridge", "version": "1.0.0" },
+  "load": {
+    "desktop": {
+      "type": "lynx-web",
+      "entry": "main.web.bundle"
+    },
+    "web": {
+      "type": "lynx-web",
+      "entry": "main.web.bundle"
+    },
+    "android": {
+      "type": "lynx-native",
+      "entry": "main.lynx.bundle"
+    },
+    "ios": {
+      "type": "lynx-native",
+      "entry": "main.lynx.bundle"
+    }
+  },
+  "bridge": {
+    "protocol": "peers-touch.applet.bridge",
+    "version": "1.0.0"
+  },
   "permissions": [
     "app.getContext",
     "lifecycle.reportReady",
@@ -26,5 +49,16 @@
   "capabilities": [],
   "services": [],
   "skills": [],
-  "platformPermissions": ["storage:applet", "ui:feedback", "telemetry:track"]
+  "platformPermissions": [
+    "storage:applet",
+    "ui:feedback",
+    "telemetry:track"
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "files": {
+      "main.lynx.bundle": "sha256:5fa3ccc255eeb6e4958892d8fde19961cc1b6172c73229eb5f826a369768f01a",
+      "main.web.bundle": "sha256:31b2f70cf3e7dad5b826268bef0e46bb2b4e88eaf4f5bb2230b5da829a96d47e"
+    }
+  }
 }
