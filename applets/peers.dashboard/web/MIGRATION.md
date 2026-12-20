@@ -91,19 +91,19 @@ Zustand 三个 store：`src/store/auth.ts`（`useAuthStore`，管理员/令牌/�
 
 ## 仍需决策/补足的阻断点
 
-1. **跨仓 workspace 依赖尚未产品化解决**：`@peers-touch/ui`（`workspace:*`）与 `@peers-touch/ui-composite`（`workspace:^`，实际使用子路径 `@peers-touch/ui-composite/ai-provider-settings`）仍是 peers-social 的 pnpm workspace 包。本次用本地符号链接完成构建验证；正式插件仓需要三选一：发布带版本号的 registry 包并改为 semver、在 peers-plugins 建立可复现的 `link:`/`file:` 工作区、或把所需源码/vendor 产物纳入插件仓。
+1. **跨仓 UI 依赖仍是本地 replace 策略**：`@peers-touch/ui` 与 `@peers-touch/ui-composite`（实际使用子路径 `@peers-touch/ui-composite/ai-provider-settings`）当前通过 `link:../../../../peers-social/packages/...` 指向同级 peers-social worktree，等价于 Go `replace`；这支持本地构建和 43 个测试，但不是可移植的 CI/发布方案。正式发布前仍需发布 semver 包、建立可复现的跨仓 workspace，或 vendor 所需 UI 子集。
 2. **i18n 已临时 vendor**：中英文 `dashboard.json` 已复制到 `web/src/locales/`；后续若 Dashboard 与 Station 主仓继续共享词条，需要建立单一来源和同步机制，避免双源漂移。
 3. **仓外 Vite 门禁已移除**：迁移版 `vite.config.ts` 不再加载 peers-social 的 `uiSurfaceAuthorityPlugin`。插件仓需要自己的 UI/依赖/完整性门禁，不能把源仓开发门禁误当成插件发布门禁。
 4. **Go 后端与 go:embed 仍在 peers-social 权威构建**：后端源码快照已导入 [`../service/`](../service/README.md)，但运行时仍由 `apps/station/app/subserver/dashboard` 编译，`embed.go` 仍嵌入源仓 `web/dist`。下一阶段需要建立 Go module/替换策略、Stationadapter 挂载和插件资产服务，不能直接删除源仓活跃路径。
-5. **与现有 Lynx applet 前端的产品边界未决**：`applets/peers.dashboard/frontend/` 是 D15 网关驱动的 Lynx 特权管理轻量面（Overview/Plugins，含安装/吊销/卸载），本目录是完整 React Web Dashboard 源码树。建议短期并存：Lynx 面用于 Desktop/Mobile 插件容器验收，React Web 面继续作为 Station 托管的完整管理台；是否用 WebView/`web-spa` 纳入 Desktop 插件容器需用户/架构决策。
+5. **产品边界已决策**：`applets/peers.dashboard/frontend/` 是官方跨端 ReactLynx 重写面，目标覆盖完整 Dashboard；本目录的完整 React Web Dashboard 源码树保留为迁移参考与 Station 托管回退，不新增 `web-spa`/WebView 宿主作为目标形态。
 6. **favicon 缺失**：`index.html` 引用 `/dashboard/favicon.svg`，但源 web 目录无 `public/`；当前由 Go 嵌入/服务层兜底（其注册的是 `favicon.ico` 路由），插件独立托管时需补齐静态资源或调整引用。
-7. **组件测试工具链未迁入**：源仓根 workspace 提供 `jsdom`、Testing Library 等测试环境；迁移目录当前只保留源码声明，完整 `pnpm test` 需补 devDependencies 与 Vitest environment 配置。
+7. **组件测试工具链已在迁移包内补齐**：已加入 `jsdom@26.1.0`（与 peers-social 当前版本对齐），并通过 Vite `resolve.dedupe: ['react', 'react-dom']` 解决本地 UI 软链带来的双 React 副本；当前 `pnpm test` 为 9 个测试文件 / 43 个用例全部通过。
 
 ## 推荐分阶段
 
 - **阶段 1（已完成）**：导入完整 React Web 源码与工程配置、改包名、产出本说明与机器清单。
 - **阶段 2（已完成本地适配）**：vendor 中英文 `dashboard.json` 并修正 `i18n.ts`；移除仓外 `uiSurfaceAuthorityPlugin`；本地化 Vite alias 与 API 代理目标。favicon 仍待插件托管方案补齐。
-- **阶段 3（部分完成）**：已用本地 workspace 符号链接跑通 `tsc --noEmit`、Vite build、17 个纯 Node 测试和真实 Station 登录冒烟；尚未产品化 `@peers-touch/ui` / `@peers-touch/ui-composite` 依赖解析，也未补齐 jsdom/Testing Library 组件测试环境。
-- **阶段 4（待决策）**：明确 `web/dist` 的产出与发布方式、与 `applets/peers.dashboard/frontend` Lynx bundle 的边界、与 `plugin.json`/`applet.manifest.json` 的集成；需要用户/架构确认是否新增 `web-spa`/WebView 宿主能力。
+- **阶段 3（本地验证完成，发布依赖未产品化）**：已用本地 `link:` 依赖跑通 `tsc --noEmit`、Vite build、43/43 Vitest（含 jsdom 组件套件）和真实 Station 登录冒烟；`@peers-touch/ui` / `@peers-touch/ui-composite` 的可移植 semver/workspace 方案仍未解决。
+- **阶段 4（边界已决策，Lynx 重写进行中）**：`web/dist` 是 Station 托管回退/迁移参考；`applets/peers.dashboard/frontend` 的 ReactLynx bundle 是官方插件目标，不新增 `web-spa`/WebView 宿主。当前 Lynx 已数据化 Overview、Actors、Nodes，其余 12 个路由仍为迁移切片。
 - **阶段 5（源码快照已导入，运行时未切换）**：后端 Go 源码、99 条 API 注册、90 个测试函数和迁移清单已进入 [`../service/`](../service/README.md)；下一步要建独立 Go module/替换策略、拆分 DDD 层与 `stationadapter`，并设计替代 peers-social `go:embed` 的插件资产服务。
 - **阶段 6（待做）**：接入 peers-plugins CI/构建门禁、schema/integrity/conformance、组件测试与可视化验收；在明确授权前保持 `private: true`，不发布。

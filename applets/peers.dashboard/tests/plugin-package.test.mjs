@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -9,6 +10,10 @@ const pluginRoot = path.resolve(testsDir, '..');
 
 function readJson(relativePath) {
   return JSON.parse(readFileSync(path.join(pluginRoot, relativePath), 'utf8'));
+}
+
+function sha256File(relativePath) {
+  return `sha256:${createHash('sha256').update(readFileSync(path.join(pluginRoot, relativePath))).digest('hex')}`;
 }
 
 test('plugin and applet manifests identify the same dashboard plugin', () => {
@@ -46,10 +51,15 @@ test('migration inventories and runtime bundles are present', () => {
   assert.equal(backend.status, 'SOURCE_IMPORTED_STATION_MODULE_STILL_AUTHORITATIVE');
 });
 
-test('integrity table matches promoted bundles', () => {
+test('integrity table matches promoted bundles byte-for-byte', () => {
   const applet = readJson('applet.manifest.json');
   for (const [relativePath, expected] of Object.entries(applet.integrity.files)) {
     assert.match(expected, /^sha256:[0-9a-f]{64}$/);
     assert.ok(existsSync(path.join(pluginRoot, relativePath)), `missing integrity target ${relativePath}`);
+    assert.equal(
+      sha256File(relativePath),
+      expected,
+      `integrity mismatch for ${relativePath}; run node emit-integrity.mjs after promoting bundles`,
+    );
   }
 });

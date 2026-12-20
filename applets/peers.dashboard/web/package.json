@@ -3,9 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "//migration": "Imported verbatim from peers-social apps/station/app/subserver/dashboard/web at commit e7c6cb1fcfa3acf3294badc2f856ed26cba0ba4d on 2026-12-19. This is the complete Station Dashboard React Web admin surface; see MIGRATION.md. Not yet built or verified inside peers-plugins. @peers-touch/ui and @peers-touch/ui-composite remain peers-social workspace packages (workspace:* / workspace:^) and block cross-repo install/build until published versions or a pnpm workspace/link solution is chosen.",
+  "//migration": "Imported verbatim from peers-social apps/station/app/subserver/dashboard/web at commit e7c6cb1fcfa3acf3294badc2f856ed26cba0ba4d on 2026-12-19. This is the complete Station Dashboard React Web admin surface; see MIGRATION.md. It builds and its 43 Vitest cases pass in peers-plugins with local sibling link: dependencies for @peers-touch/ui and @peers-touch/ui-composite; publishable semver packages remain a later release task.",
   "migration": {
-    "status": "SOURCE_IMPORTED_NOT_YET_BUILT_IN_PEERS_PLUGINS",
+    "status": "SOURCE_IMPORTED_WEB_BUILD_AND_TEST_VERIFIED_LOCAL",
     "sourceRepo": "peers-social",
     "sourceCommit": "e7c6cb1fcfa3acf3294badc2f856ed26cba0ba4d",
     "sourcePath": "apps/station/app/subserver/dashboard/web",
@@ -38,6 +38,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^5.1.1",
+    "jsdom": "^26.1.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.1",
     "vitest": "^4.0.18"

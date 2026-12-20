@@ -46,13 +46,13 @@
       "react-layout-kit"
     ],
     "crossRepoWorkspaceDependencies": {
-      "@peers-touch/ui": "workspace:*",
-      "@peers-touch/ui-composite": "workspace:^",
+      "@peers-touch/ui": "link:../../../../peers-social/packages/ui/web",
+      "@peers-touch/ui-composite": "link:../../../../peers-social/packages/ui/composite",
       "usedSubpaths": [
         "@peers-touch/ui",
         "@peers-touch/ui-composite/ai-provider-settings"
       ],
-      "note": "peers-social pnpm workspace packages; declarations intentionally retained; not resolvable in peers-plugins today"
+      "note": "Local sibling worktree links equivalent to a Go replace directive; sufficient for local build/test but not a portable CI or semver release strategy"
     }
   },
   "build": {
@@ -582,14 +582,14 @@
     "devApiUpstream": "vite dev proxy /dashboard/api -> http://127.0.0.1:18080 (Station)"
   },
   "blockers": [
-    "B1 cross-repo workspace packages @peers-touch/ui (workspace:*) and @peers-touch/ui-composite (workspace:^, incl /ai-provider-settings subpath) cannot resolve in peers-plugins; no pnpm install was run. Options for owner decision: publish versioned packages to registry and pin semver, or pnpm workspace/link/file protocol to a local peers-social checkout, or vendor the needed source. Do not assume build passes.",
-    "B2 src/i18n.ts imports peers-social packages/locales/{en,zh-CN}/dashboard.json (outside copied tree); these 317-line JSON bundles were not copied. Need vendor into web/src/locales (and rewrite import) or a shared locale package.",
-    "B3 vite.config.ts imports peers-social tooling/scripts/review/ui-surface-vite.mjs via a six-level relative path; missing in target and may carry repo-specific review behavior. Need local replacement/removal or vendoring before `vite` runs.",
-    "B4 Go backend and go:embed of web/dist remain in peers-social (dashboard/embed.go:23); the migrated source has no build/serving wiring in peers-plugins. Relationship to existing applets/peers.dashboard/frontend (Lynx/rspeedy dashboard-gateway/model) and applet.manifest.json/plugin.json is unresolved; those paths were explicitly not modified.",
+    "B1 LOCAL-ONLY RESOLVED: @peers-touch/ui and @peers-touch/ui-composite now use link: specs to the sibling peers-social worktree (incl /ai-provider-settings subpath). Build and 43 Vitest cases pass locally, but portable CI/release still requires semver packages, a cross-repo workspace, or vendored UI source.",
+    "B2 RESOLVED LOCALLY: en/zh-CN dashboard dictionaries are vendored under web/src/locales and i18n.ts imports the local copies; long-term shared locale ownership remains a later sync task.",
+    "B3 RESOLVED LOCALLY: the migrated vite.config.ts removes the peers-social uiSurfaceAuthorityPlugin and uses a local @ alias; plugin-owned release/UI governance remains separate.",
+    "B4 PARTIALLY RESOLVED: Go backend and go:embed of web/dist remain in peers-social; the product direction is ReactLynx parity with Station-owned BFF routes, and five read-only Dashboard BFF routes now back Overview/Actors/Nodes. Full route/action parity and independent stationadapter extraction remain open.",
     "B5 index.html references /dashboard/favicon.svg but no public/ directory or favicon exists in the source web tree; production currently relies on the Go embed/serving layer (favicon.ico route).",
-    "B6 Not installed, typechecked, unit-tested, or built in peers-plugins; status is SOURCE_IMPORTED_NOT_YET_BUILT_IN_PEERS_PLUGINS. Node/pnpm toolchain compatibility (source repo expects its own pnpm workspace) is unverified.",
+    "B6 RESOLVED LOCALLY: dependencies are installed with pnpm, `pnpm check`, `pnpm build`, and `pnpm test` (9 files / 43 tests) pass in the migrated package; this is local-worktree evidence, not portable CI or formal product Acceptance.",
     "B7 Brief expected 17 api modules; actual filesystem at the pinned commit has 15 non-test api modules (+4 api tests). Manifest uses observed truth.",
-    "B8 Root peers-plugins build scripts (build-plugins.mjs, emit-integrity.mjs, package.json), storefront modifications and applet manifest/plugin files were out of scope and untouched; web/ is not integrated into any applet build yet."
+    "B8 The initial migration deliberately avoided root build/integration files; later slices added verify-migration.mjs, package integrity checks, ReactLynx integration, BFF contracts, and live gateway verification. The React Web tree itself remains the Station-hosted fallback and is not the Lynx bundle entry."
   ],
   "nextSlices": [
     "S1 (done) verbatim source import + package rename + migration docs/manifest; no install.",
@@ -620,9 +620,12 @@
     },
     "nodeTests": {
       "command": "pnpm test",
-      "passedFiles": 4,
-      "passedTests": 17,
-      "componentTestsBlocked": "missing jsdom/Testing Library toolchain in standalone migration package"
+      "date": "2026-12-20",
+      "exitCode": 0,
+      "passedFiles": 9,
+      "passedTests": 43,
+      "environment": "jsdom@26.1.0 with React/ReactDOM dedupe for local @peers-touch/ui links",
+      "note": "Includes API/store/hook tests and three React component suites; warnings from jsdom getComputedStyle pseudo-element are non-fatal"
     },
     "realStationSmoke": {
       "station": "http://10.37.52.145:18680",

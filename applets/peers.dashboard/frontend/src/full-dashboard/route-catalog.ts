@@ -57,7 +57,7 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     sourcePage: 'pages/SessionsPage.tsx',
     primaryApiModules: ['api/system.ts'],
     complexity: 'table',
-    lynxUiComponentsNeeded: ['list', 'button', 'dialog', 'tag'],
+    lynxUiComponentsNeeded: ['list', 'button', 'confirm-action', 'tag'],
     migrationStatus: 'shell',
   },
   {
@@ -75,7 +75,7 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     englishLabel: 'Sub-servers',
     chineseLabel: '子服务',
     sourcePage: 'pages/SubServersPage.tsx',
-    primaryApiModules: ['api/overview.ts', 'api/system.ts'],
+    primaryApiModules: ['api/system.ts'],
     complexity: 'table',
     lynxUiComponentsNeeded: ['list', 'status-badge', 'tag'],
     migrationStatus: 'shell',

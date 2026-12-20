@@ -6,15 +6,25 @@ This plugin currently consumes two distinct HTTP surfaces.
 
 The Lynx applet calls the Station-resolved `plugin-gateway` service declared in `../applet.manifest.json`:
 
+Classic plugin-management surface:
+
 - `GET /api/v1/extensibility/overview`
 - `GET /api/v1/extensibility/plugins`
 - `POST /api/v1/extensibility/plugins/install`
 - `POST /api/v1/extensibility/plugins/uninstall`
 - `POST /api/v1/extensibility/revocations`
 
-The Host bridge resolves the active Station, injects the delegated bearer, and enforces the manifest path allowlist. The applet never stores a Station token or makes a local trust decision.
+ReactLynx Dashboard read surface (capability `admin.dashboard.read`):
 
-The client DTOs and request bodies are encoded in `../frontend/src/dashboard-gateway.ts` and protected by `../frontend/src/dashboard-gateway.test.ts`.
+- `GET /api/v1/extensibility/dashboard/overview/stats`
+- `GET /api/v1/extensibility/dashboard/overview/recent-actors`
+- `GET /api/v1/extensibility/dashboard/overview/recent-audit-logs`
+- `GET /api/v1/extensibility/dashboard/actors`
+- `GET /api/v1/extensibility/dashboard/nodes`
+
+The Host bridge resolves the active Station, injects the delegated bearer, and enforces the manifest path allowlist. The applet never stores a Station token or makes a local trust decision. The five Dashboard routes are read-only; actor password/session actions and all other legacy Dashboard write operations are not exposed through this contract yet.
+
+The classic management DTOs and request bodies are encoded in `../frontend/src/dashboard-gateway.ts`; the Dashboard read DTOs/projections are in `../frontend/src/full-dashboard/dashboard-gateway-backend.ts` and `../frontend/src/full-dashboard/dashboard-data.ts`, with Node tests beside each module.
 
 ## 2. Full React Dashboard API
 

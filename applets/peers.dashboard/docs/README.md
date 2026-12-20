@@ -8,12 +8,12 @@ This split is intentional: copying the source preserves inventory and build evid
 
 ## Verified slices
 
-1. The Lynx management console builds to both `main.lynx.bundle` and `main.web.bundle`, and its model/gateway Node tests pass.
-2. The complete React Web source builds with Vite in this repository and has logged into a real Station using the existing Dashboard authentication API during the migration evidence run.
-3. The authoritative Station Go Dashboard package passes its tests in peers-social.
-4. The external plugin manifest passes the peers-plugins conformance checks.
-5. The Desktop Rust install kernel can install the real `applets/peers.dashboard` working tree through the local source transport in an isolated root, skip local dependency trees, read the runtime manifests and bundles, and uninstall it.
-6. The Lynx bundle mounts in the controlled Desktop runtime harness with a mock Host bridge.
+1. The Lynx management console and Full Dashboard slice build to both `main.lynx.bundle` and `main.web.bundle`; 27 Frontend Node tests pass for models, gateway envelopes, projections, and the three data-wired routes (Overview, Actors, Nodes).
+2. The complete React Web source builds with Vite in this repository; its standalone Vitest suite now passes 43/43 tests after pinning `jsdom@26.1.0` and deduplicating React for the local UI link. It also logged into a real Station using the legacy Dashboard authentication API during the migration evidence run.
+3. The authoritative Station Go Dashboard and extensibility gateway packages pass their focused tests in peers-social, including the five Dashboard read BFF routes.
+4. The external plugin manifest passes 24 peers-plugins conformance checks, and the package integrity test recomputes bundle SHA-256 hashes.
+5. The Desktop Rust install kernel can install the real `applets/peers.dashboard` working tree through the local source transport in an isolated root, skip local dependency trees, read the runtime manifests and bundles, and uninstall it; the live fedlab-a Desktop gateway also installs/enables/resolves the current revision with matching integrity.
+6. The Lynx bundle mounts in the controlled Desktop runtime harness with a mock Host bridge. Real in-window navigation, Host registration, and BFF data rendering remain separate acceptance evidence and must not be inferred from these checks.
 
 Evidence and command output are stored in the selected peers-social worktree under `.local/reports/dashboard-pluginization-20261219/`.
 
@@ -31,10 +31,10 @@ The existing Desktop applet host supports Lynx/Lynx Web bundles. The full React 
 
 Required closure before claiming parity:
 
-1. Finish all 15 route surfaces: overview, actors, sessions, nodes, subservers, storage, OSS, security, system, logs, transport, relay attachments, access gates, AI, and federation.
-2. Define the ReactLynx-to-Station data/auth bridge. The current Host network bridge attaches the active Station session token to non-gateway services; the legacy Dashboard API uses its own JWT, so the adapter must either add a reviewed Host auth-header capability or expose Dashboard use cases through a Station-owned applet BFF/gateway.
-3. Migrate table/form/chart interactions using `@lynx-js/lynx-ui`, native Lynx elements, or an explicitly approved native/embedded-WebView extension for chart-heavy pages.
-4. Build both `main.lynx.bundle` and `main.web.bundle`, update integrity hashes, install the new revision in fedlab-a, and verify the real in-window applet after user login.
+1. Finish the remaining 12 route surfaces after the current Overview, Actors, and Nodes slices: sessions, subservers, storage, OSS, security, system, logs, transport, relay attachments, access gates, AI, and federation. Actors also lacks detail, password reset, and session revocation actions.
+2. Expand the ReactLynx-to-Station data/auth bridge. Five read-only BFF routes now exist for Overview/Actors/Nodes and use delegated `admin.dashboard.read`; the remaining read models and all write operations still need reviewed Station-owned BFF contracts. The legacy Dashboard JWT path remains only for the migrated React Web fallback.
+3. Migrate table/form/chart interactions using `@lynx-js/lynx-ui`, native Lynx elements, or an explicitly approved native custom element for chart-heavy pages; the installed Lynx UI package does not provide every Ant Design equivalent used by the Web tree.
+4. Build both `main.lynx.bundle` and `main.web.bundle`, update integrity hashes, install the new revision in fedlab-a, and verify the real in-window applet, Host registration, delegated-token requests, and rendered data after the gateway-enabled Station is available.
 
 ### Go module and Station adapter extraction
 

@@ -11,6 +11,9 @@ export default defineConfig({
   plugins: [react()],
   base: stationBase,
   resolve: {
+    // The local @peers-touch/ui link resolves React from peers-social's
+    // workspace unless Vite/Vitest deduplicates it against this package.
+    dedupe: ['react', 'react-dom'],
     alias: [
       // The migrated tree is built outside the peers-social pnpm workspace.
       // Keep the Lobe icon/UI pair aligned until this package publishes its

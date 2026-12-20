@@ -1523,6 +1523,16 @@
     },
     "snapshotStandaloneBuild": "未在 peers-plugins 执行 go build/test：目标仓不是 Go module（无 go.mod），且快照刻意排除 web/ 导致 embed.go 的 //go:embed web/dist 无目录可嵌入；这不代表源码在原 module 外构建通过"
   },
+  "postImportSync": [
+    {
+      "date": "2026-12-20",
+      "sourceCommit": "59b754a5b8ce61e9868d4833c42a065a31daf344",
+      "change": "nodes_repo.go degrades to an empty persisted-peer projection when optional legacy touch_peer/touch_peer_address tables are absent; nodes_repo_test.go adds SQLite regression coverage.",
+      "reason": "Live fedlab-a legacy GET /dashboard/api/nodes returned 500 because touch_peer was absent while touch_peer_address existed.",
+      "parity": "verify-source-parity.mjs reports 43/43 files matching after sync",
+      "tests": "go test ./subserver/dashboard/... ./subserver/extensibility/gateway/... -count=1 passed"
+    }
+  ],
   "nextSlices": [
     "按 official-applet-architecture-contract 将扁平包拆为 domain（model/auth/dto/errors/oss 纯模型）、application（auth/overview/actor/chat_debug/storage/nodes/oss 服务与端口接口）、infrastructure（GORM repo、MigrateDashboardPTIDColumn、store/registry 适配）、transport（HTTP handler、middleware、路由常量、embed 静态资源）四层",
     "新增 stationadapter：实现 server.Subserver（当前 subserver.go 的 Init/Start/Stop/Handlers 生命周期），把对 agentservice/providerplugin/federation/native relay/native federation/accessgate/registry/store 的直接依赖收敛为适配器与端口注入",

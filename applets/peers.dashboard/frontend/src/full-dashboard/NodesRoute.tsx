@@ -124,8 +124,8 @@ function RegistrationCard({ registration }: { registration: NodeRegistrationProj
 
       {registration.metadata.length > 0 ? (
         <view style={fdStyles.listStack}>
-          {registration.metadata.map((entry) => (
-            <view key={entry.key} style={fdStyles.metaRow}>
+          {registration.metadata.map((entry, index) => (
+            <view key={`${entry.key}-${index}`} style={fdStyles.metaRow}>
               <text style={fdStyles.metaLabel}>{entry.key}</text>
               <text style={fdStyles.metaMono}>{entry.value}</text>
             </view>

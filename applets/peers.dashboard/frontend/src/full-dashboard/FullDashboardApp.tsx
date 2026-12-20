@@ -1,12 +1,13 @@
 /**
- * Next-generation Dashboard — first ReactLynx vertical slice.
+ * Next-generation Dashboard — ReactLynx migration shell.
  *
  * The shell renders the complete 15-route catalog with a horizontally
  * scrollable chip navigation and a vertically scrolling content region, both
- * using the @lynx-js/lynx-ui ScrollView. Overview and Actors are data-wired
- * through an injected {@link DashboardBackend}; the other 13 routes render an
- * honest migration-slice panel that lists the web source page, API modules,
- * complexity and required Lynx components without fabricating data.
+ * using the @lynx-js/lynx-ui ScrollView. Overview, Actors, and Nodes are
+ * data-wired through an injected {@link DashboardBackend}; the other 12
+ * routes render an honest migration-slice panel that lists the web source
+ * page, API modules, complexity and required Lynx components without
+ * fabricating data.
  *
  * No component in this tree calls `fetch`, imports React DOM packages, or
  * reaches the network directly.
