@@ -210,6 +210,56 @@ if (args.has('--with-install-journey')) {
   }
 }
 
+if (args.has('--with-source-parity')) {
+  const sourceParityScript = path.join(pluginRoot, 'scripts', 'verify-source-parity.mjs');
+  if (!existsSync(sourceParityScript)) {
+    check('Go snapshot source parity', false, 'verify-source-parity.mjs is missing');
+  } else {
+    const parity = spawnSync(process.execPath, [sourceParityScript], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      env: { ...process.env, PEERS_SOCIAL_ROOT: socialRoot || process.env.PEERS_SOCIAL_ROOT },
+    });
+    let detail = 'authoritative peers-social Dashboard Go tree matches the imported snapshot';
+    if (parity.status !== 0) {
+      try {
+        detail = JSON.parse(parity.stdout || parity.stderr).modified?.join(', ') || 'parity differences found';
+      } catch {
+        detail = 'parity check failed';
+      }
+    }
+    check('Go snapshot source parity', parity.status === 0, detail);
+    if (parity.status !== 0) {
+      console.error(parity.stdout);
+      console.error(parity.stderr);
+    }
+  }
+}
+
+if (args.has('--with-live-gateway')) {
+  const liveGatewayScript = path.join(pluginRoot, 'scripts', 'verify-live-desktop-gateway.mjs');
+  if (!existsSync(liveGatewayScript)) {
+    check('live fedlab-a Desktop gateway install', false, 'verify-live-desktop-gateway.mjs is missing');
+  } else {
+    const liveGateway = spawnSync(process.execPath, [liveGatewayScript], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      env: process.env,
+    });
+    check(
+      'live fedlab-a Desktop gateway install',
+      liveGateway.status === 0,
+      'real Desktop HTTP gateway installs, enables, resolves, and integrity-checks the plugin record',
+    );
+    if (liveGateway.status !== 0) {
+      console.error(liveGateway.stdout);
+      console.error(liveGateway.stderr);
+    } else {
+      console.log(liveGateway.stdout.trim());
+    }
+  }
+}
+
 if (args.has('--with-conformance')) {
   const conformanceScript = socialRoot
     ? path.join(socialRoot, 'tooling', 'scripts', 'plugin-conformance', 'conformance.py')
