@@ -1,0 +1,187 @@
+/**
+ * Route catalog for the ReactLynx rewrite of the Station Dashboard.
+ *
+ * The catalog is the single migration ledger shared by the Lynx navigation,
+ * the migration-slice panels, and node:test. It is metadata only: no React
+ * DOM page code is imported or copied into the Lynx bundle.
+ *
+ * `sourcePage` and `primaryApiModules` point at the authoritative React web
+ * sources under `applets/peers.dashboard/web/src`; later slices port their
+ * behaviour into Lynx components and Station-backed adapters.
+ */
+
+export type DashboardRouteComplexity = 'simple' | 'table' | 'form' | 'chart' | 'mixed';
+
+export type DashboardMigrationStatus = 'shell' | 'data-wired' | 'pending';
+
+export interface DashboardRouteEntry {
+  /** Stable route id; matches web `PAGES` values and the hash route. */
+  id: string;
+  englishLabel: string;
+  chineseLabel: string;
+  /** Authoritative React web page entry, relative to `web/src`. */
+  sourcePage: string;
+  /** Primary `web/src/api` modules feeding the page, relative to `web/src`. */
+  primaryApiModules: readonly string[];
+  complexity: DashboardRouteComplexity;
+  /** Lynx native elements or @lynx-js/lynx-ui components the port needs. */
+  lynxUiComponentsNeeded: readonly string[];
+  migrationStatus: DashboardMigrationStatus;
+}
+
+export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
+  {
+    id: 'overview',
+    englishLabel: 'Overview',
+    chineseLabel: '总览',
+    sourcePage: 'pages/OverviewPage.tsx',
+    primaryApiModules: ['api/overview.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['scroll-view', 'view', 'text', 'stat-card', 'list'],
+    migrationStatus: 'data-wired',
+  },
+  {
+    id: 'actors',
+    englishLabel: 'Actors',
+    chineseLabel: '行为主体',
+    sourcePage: 'pages/ActorsPage.tsx',
+    primaryApiModules: ['api/actors.ts'],
+    complexity: 'table',
+    lynxUiComponentsNeeded: ['list', 'input', 'button', 'dialog', 'status-badge'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'sessions',
+    englishLabel: 'Sessions',
+    chineseLabel: '会话',
+    sourcePage: 'pages/SessionsPage.tsx',
+    primaryApiModules: ['api/system.ts'],
+    complexity: 'table',
+    lynxUiComponentsNeeded: ['list', 'button', 'dialog', 'tag'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'nodes',
+    englishLabel: 'Nodes',
+    chineseLabel: '节点',
+    sourcePage: 'pages/NodesPage.tsx',
+    primaryApiModules: ['api/nodes.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['stat-card', 'list', 'tag', 'button'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'subservers',
+    englishLabel: 'Sub-servers',
+    chineseLabel: '子服务',
+    sourcePage: 'pages/SubServersPage.tsx',
+    primaryApiModules: ['api/overview.ts', 'api/system.ts'],
+    complexity: 'table',
+    lynxUiComponentsNeeded: ['list', 'status-badge', 'tag'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'storage',
+    englishLabel: 'Storage',
+    chineseLabel: '存储',
+    sourcePage: 'pages/StoragePage.tsx',
+    primaryApiModules: ['api/storage.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['stat-card', 'description-list', 'list', 'tag'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'oss',
+    englishLabel: 'OSS',
+    chineseLabel: '对象存储',
+    sourcePage: 'pages/OSSPage.tsx',
+    primaryApiModules: ['api/oss.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['tabs', 'list', 'input', 'dialog', 'tag'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'security',
+    englishLabel: 'Security',
+    chineseLabel: '安全',
+    sourcePage: 'pages/SecurityPage.tsx',
+    primaryApiModules: ['api/admins.ts', 'api/auth.ts', 'api/system.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['tabs', 'list', 'form', 'input', 'dialog', 'button'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'system',
+    englishLabel: 'System',
+    chineseLabel: '系统',
+    sourcePage: 'pages/SystemPage.tsx',
+    primaryApiModules: ['api/system.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['tabs', 'description-list', 'list', 'tag'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'logs',
+    englishLabel: 'Logs',
+    chineseLabel: '日志',
+    sourcePage: 'pages/LogsPage.tsx',
+    primaryApiModules: ['api/system.ts'],
+    complexity: 'table',
+    lynxUiComponentsNeeded: ['input', 'list', 'tag'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'transport',
+    englishLabel: 'Transport',
+    chineseLabel: '传输',
+    sourcePage: 'pages/TransportPage.tsx',
+    primaryApiModules: ['api/friendChatDebug.ts'],
+    complexity: 'simple',
+    lynxUiComponentsNeeded: ['card', 'tag', 'spin'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'relay-attachments',
+    englishLabel: 'Relay Attachments',
+    chineseLabel: '中继附件',
+    sourcePage: 'pages/RelayAttachmentsPage.tsx',
+    primaryApiModules: ['api/relayAttachments.ts'],
+    complexity: 'table',
+    lynxUiComponentsNeeded: ['list', 'tag', 'button'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'access-gates',
+    englishLabel: 'Access Gates',
+    chineseLabel: '访问门禁',
+    sourcePage: 'pages/AccessGatesPage.tsx',
+    primaryApiModules: ['api/accessGates.ts'],
+    complexity: 'form',
+    lynxUiComponentsNeeded: ['list', 'form', 'input', 'select', 'button', 'dialog'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'ai',
+    englishLabel: 'AI',
+    chineseLabel: 'AI 服务',
+    sourcePage: 'pages/AIPage.tsx',
+    primaryApiModules: ['api/ai.ts', 'api/providerPlugins.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['tabs', 'form', 'input', 'select', 'dialog', 'list', 'button'],
+    migrationStatus: 'shell',
+  },
+  {
+    id: 'federation',
+    englishLabel: 'Federation',
+    chineseLabel: '联邦',
+    sourcePage: 'pages/FederationPage.tsx',
+    primaryApiModules: ['api/federation.ts'],
+    complexity: 'mixed',
+    lynxUiComponentsNeeded: ['list', 'form', 'input', 'dialog', 'button', 'tag'],
+    migrationStatus: 'shell',
+  },
+];
+
+export function findRouteEntry(id: string): DashboardRouteEntry | undefined {
+  return DASHBOARD_ROUTE_CATALOG.find((entry) => entry.id === id);
+}

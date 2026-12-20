@@ -1,0 +1,200 @@
+/**
+ * Framework-free data contract and pure projections for the Lynx Dashboard.
+ *
+ * This module must stay free of React/Lynx imports so node:test can exercise
+ * the projections directly. A {@link DashboardBackend} adapter owns transport
+ * (Station host bridge, loopback HTTP in tests, or a future dashboard-api
+ * capability); the UI never fetches and never parses wire JSON itself.
+ *
+ * The projections accept `unknown` because backend payloads cross a process /
+ * host bridge boundary. Missing fields, string-encoded numbers, `null`, and
+ * malformed values collapse to safe zero/empty defaults instead of producing
+ * `NaN` or rendering `undefined`.
+ */
+
+export interface DashboardBackend {
+  getOverviewStats(): Promise<unknown>;
+  getRecentActors(limit?: number): Promise<unknown>;
+  getRecentAuditLogs(limit?: number): Promise<unknown>;
+}
+
+export interface OverviewProjection {
+  actorsTotal: number;
+  actorsActive: number;
+  actorsNewToday: number;
+  actorsNewThisWeek: number;
+  nodesRegistered: number;
+  subServersTotal: number;
+  subServersRunning: number;
+  subServersStopped: number;
+  postsTotal: number;
+  commentsTotal: number;
+  likesTotal: number;
+  followsTotal: number;
+  postsToday: number;
+  startedAt: string;
+  goVersion: string;
+  listenAddr: string;
+}
+
+export interface ActorRowProjection {
+  ptid: string;
+  username: string;
+  name: string;
+  displayName: string;
+  email: string;
+  summary: string;
+  avatarUrl: string;
+  createdAt: string;
+}
+
+export interface AuditLogRowProjection {
+  id: string;
+  username: string;
+  action: string;
+  resource: string;
+  createdAt: string;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+function asString(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
+}
+
+/**
+ * Normalize a count coming from JSON or a host bridge.
+ * Accepts non-negative finite numbers and numeric strings (`"12"`); anything
+ * else (missing, `null`, booleans, `"abc"`, negative, `NaN`) becomes `0`.
+ */
+export function asCount(value: unknown): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed.length === 0) return 0;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 0;
+  }
+  return 0;
+}
+
+function nestedRecord(source: Record<string, unknown>, key: string): Record<string, unknown> {
+  return asRecord(source[key]) ?? {};
+}
+
+function readItemArray(input: unknown): unknown[] {
+  if (Array.isArray(input)) return input;
+  const envelope = asRecord(input);
+  if (envelope && Array.isArray(envelope.items)) return envelope.items;
+  return [];
+}
+
+/** Project `/dashboard/api/overview/stats` payloads into flat view counts. */
+export function projectOverview(input: unknown): OverviewProjection {
+  const root = asRecord(input) ?? {};
+  const actors = nestedRecord(root, 'actors');
+  const nodes = nestedRecord(root, 'nodes');
+  const subServers = nestedRecord(root, 'sub_servers');
+  const social = nestedRecord(root, 'social');
+  const system = nestedRecord(root, 'system');
+
+  return {
+    actorsTotal: asCount(actors.total),
+    actorsActive: asCount(actors.active),
+    actorsNewToday: asCount(actors.new_today),
+    actorsNewThisWeek: asCount(actors.new_this_week),
+    nodesRegistered: asCount(nodes.registered),
+    subServersTotal: asCount(subServers.total),
+    subServersRunning: asCount(subServers.running),
+    subServersStopped: asCount(subServers.stopped),
+    postsTotal: asCount(social.total_posts),
+    commentsTotal: asCount(social.total_comments),
+    likesTotal: asCount(social.total_likes),
+    followsTotal: asCount(social.total_follows),
+    postsToday: asCount(social.posts_today),
+    startedAt: asString(system.started_at),
+    goVersion: asString(system.go_version),
+    listenAddr: asString(system.listen_addr),
+  };
+}
+
+/**
+ * Project recent-actor payloads (`ActorSummary[]` or `{ items: [...] }`).
+ * Non-object entries are skipped; missing text fields become empty strings.
+ */
+export function projectActorRows(input: unknown): ActorRowProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => {
+      const ptid = asString(entry.ptid);
+      const username = asString(entry.preferred_username);
+      const name = asString(entry.name);
+      return {
+        ptid,
+        username,
+        name,
+        displayName: name || username || ptid,
+        email: asString(entry.email),
+        summary: asString(entry.summary),
+        avatarUrl: asString(entry.avatar_url),
+        createdAt: asString(entry.created_at),
+      };
+    });
+}
+
+/** Project recent audit-log payloads into compact rows. */
+export function projectAuditLogRows(input: unknown): AuditLogRowProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      id: asString(entry.id),
+      username: asString(entry.username),
+      action: asString(entry.action),
+      resource: asString(entry.resource),
+      createdAt: asString(entry.created_at),
+    }));
+}
+
+/**
+ * Error used when no Station/host bridge is available for the dashboard-api
+ * surface. The shipped applet manifest only allowlists the D15 extensibility
+ * gateway, so the entry injects this until a dashboard-api capability exists.
+ */
+export class DashboardDataUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'DashboardDataUnavailableError';
+  }
+}
+
+export const DASHBOARD_API_UNBRIDGED_MESSAGE =
+  'Dashboard REST data is not exposed by this applet host bridge yet; the Station dashboard-api allowlist is required.';
+
+/**
+ * Placeholder backend for the current plugin manifest. Every read rejects
+ * with an actionable error so the UI shows its error/retry state instead of
+ * fabricating overview data. Replace with a transport-backed adapter once the
+ * host exposes `/dashboard/api/overview/*` to `peers.dashboard`.
+ */
+export const unavailableDashboardBackend: DashboardBackend = {
+  getOverviewStats: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getRecentActors: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getRecentAuditLogs: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+};
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof Error && error.message.length > 0) return error.message;
+  return 'Unknown dashboard data error';
+}

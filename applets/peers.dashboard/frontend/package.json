@@ -6,7 +6,7 @@
   "scripts": {
     "build": "rspeedy build",
     "check": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/dashboard-model.test.ts src/dashboard-gateway.test.ts"
+    "test": "node --experimental-strip-types --test src/dashboard-model.test.ts src/dashboard-gateway.test.ts src/full-dashboard/dashboard-data.test.ts"
   },
   "dependencies": {
     "@lynx-js/react": "^0.121.0",

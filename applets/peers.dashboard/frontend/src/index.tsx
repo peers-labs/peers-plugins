@@ -24,6 +24,8 @@ import {
 } from './dashboard-gateway.ts';
 import { overviewCards, type DashboardViewModel, type OverviewSnapshot, type PluginRow } from './dashboard-model.ts';
 import { gatewayTransport as transport } from './infrastructure/capability/gatewayTransport.ts';
+import { FullDashboardApp } from './full-dashboard/FullDashboardApp.tsx';
+import { unavailableDashboardBackend } from './full-dashboard/dashboard-data.ts';
 
 type Tab = 'overview' | 'plugins';
 type LoadPhase = 'loading' | 'ready' | 'denied' | 'error';
@@ -84,6 +86,28 @@ const styles = {
   formHint: { fontSize: '11px', color: '#7a877f' } as const,
   formError: { fontSize: '12px', color: '#8a3b32' } as const,
   buttonDisabled: { opacity: 0.5 } as const,
+  classicShell: { flexDirection: 'column' } as const,
+  fullShell: { flex: 1, flexDirection: 'column', backgroundColor: '#f4f6f5' } as const,
+  modeBar: {
+    flexDirection: 'row',
+    gap: '8px',
+    paddingLeft: '16px',
+    paddingRight: '16px',
+    paddingTop: '10px',
+    paddingBottom: '10px',
+    backgroundColor: '#1f2a24',
+  } as const,
+  modeTab: {
+    paddingLeft: '14px',
+    paddingRight: '14px',
+    paddingTop: '7px',
+    paddingBottom: '7px',
+    borderRadius: '999px',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+  } as const,
+  modeTabActive: { backgroundColor: '#ffffff' } as const,
+  modeTabText: { fontSize: '12px', color: '#d8e0db' } as const,
+  modeTabTextActive: { color: '#1f2a24', fontWeight: '700' } as const,
 };
 
 function trustColor(trust: PluginRow['trust']): string {
@@ -432,4 +456,54 @@ function DashboardApplet() {
   );
 }
 
-root.render(<DashboardApplet />);
+type AppMode = 'classic' | 'full';
+
+const MODE_OPTIONS: ReadonlyArray<{ id: AppMode; label: string }> = [
+  { id: 'classic', label: 'Classic admin' },
+  { id: 'full', label: 'Full Dashboard' },
+];
+
+function ModeSwitch({ mode, onChange }: { mode: AppMode; onChange: (mode: AppMode) => void }) {
+  return (
+    <view style={styles.modeBar}>
+      {MODE_OPTIONS.map((option) => {
+        const active = mode === option.id;
+        return (
+          <view
+            key={option.id}
+            style={{ ...styles.modeTab, ...(active ? styles.modeTabActive : {}) }}
+            bindtap={() => onChange(option.id)}
+          >
+            <text
+              style={{ ...styles.modeTabText, ...(active ? styles.modeTabTextActive : {}) }}
+            >
+              {option.label}
+            </text>
+          </view>
+        );
+      })}
+    </view>
+  );
+}
+
+function AppShell() {
+  const [mode, setMode] = useState<AppMode>('classic');
+
+  if (mode === 'full') {
+    return (
+      <view style={styles.fullShell}>
+        <ModeSwitch mode={mode} onChange={setMode} />
+        <FullDashboardApp backend={unavailableDashboardBackend} />
+      </view>
+    );
+  }
+
+  return (
+    <view style={styles.classicShell}>
+      <ModeSwitch mode={mode} onChange={setMode} />
+      <DashboardApplet />
+    </view>
+  );
+}
+
+root.render(<AppShell />);

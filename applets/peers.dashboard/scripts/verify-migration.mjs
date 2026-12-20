@@ -85,12 +85,11 @@ if (appletManifest?.integrity?.files) {
   }
 }
 
-const frontendTest = spawnSync(
-  process.execPath,
-  ['--experimental-strip-types', '--test', 'src/dashboard-model.test.ts', 'src/dashboard-gateway.test.ts'],
-  { cwd: path.join(pluginRoot, 'frontend'), encoding: 'utf8' },
-);
-check('Lynx dashboard gateway/model tests', frontendTest.status === 0, '12 node:test cases expected');
+const frontendTest = spawnSync('pnpm', ['test'], {
+  cwd: path.join(pluginRoot, 'frontend'),
+  encoding: 'utf8',
+});
+check('Lynx dashboard gateway/model/route tests', frontendTest.status === 0, '18 node:test cases expected');
 if (frontendTest.status !== 0) {
   console.error(frontendTest.stdout);
   console.error(frontendTest.stderr);

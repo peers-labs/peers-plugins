@@ -1,0 +1,201 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { DASHBOARD_ROUTE_CATALOG } from './route-catalog.ts';
+import {
+  asCount,
+  projectActorRows,
+  projectAuditLogRows,
+  projectOverview,
+} from './dashboard-data.ts';
+
+const EXPECTED_ROUTE_IDS = [
+  'overview',
+  'actors',
+  'sessions',
+  'nodes',
+  'subservers',
+  'storage',
+  'oss',
+  'security',
+  'system',
+  'logs',
+  'transport',
+  'relay-attachments',
+  'access-gates',
+  'ai',
+  'federation',
+] as const;
+
+test('route catalog registers exactly the 15 web routes with unique ids', () => {
+  assert.equal(DASHBOARD_ROUTE_CATALOG.length, 15);
+
+  const ids = DASHBOARD_ROUTE_CATALOG.map((entry) => entry.id);
+  assert.deepEqual(ids, [...EXPECTED_ROUTE_IDS]);
+  assert.equal(new Set(ids).size, 15);
+
+  for (const entry of DASHBOARD_ROUTE_CATALOG) {
+    assert.equal(typeof entry.englishLabel, 'string');
+    assert.ok(entry.englishLabel.length > 0, `${entry.id} needs an English label`);
+    assert.equal(typeof entry.chineseLabel, 'string');
+    assert.ok(entry.chineseLabel.length > 0, `${entry.id} needs a Chinese label`);
+    assert.match(entry.sourcePage, /^pages\/.+\.tsx$/);
+    assert.ok(entry.primaryApiModules.length > 0, `${entry.id} needs API modules`);
+    assert.ok(entry.lynxUiComponentsNeeded.length > 0, `${entry.id} needs Lynx components`);
+    assert.ok(
+      ['simple', 'table', 'form', 'chart', 'mixed'].includes(entry.complexity),
+      `${entry.id} has invalid complexity`,
+    );
+    assert.ok(
+      ['shell', 'data-wired', 'pending'].includes(entry.migrationStatus),
+      `${entry.id} has invalid migration status`,
+    );
+  }
+
+  const overview = DASHBOARD_ROUTE_CATALOG.find((entry) => entry.id === 'overview');
+  assert.ok(overview);
+  assert.equal(overview?.migrationStatus, 'data-wired');
+  assert.deepEqual(overview?.primaryApiModules, ['api/overview.ts']);
+});
+
+test('asCount coerces numeric strings and fails safe on malformed values', () => {
+  assert.equal(asCount(12), 12);
+  assert.equal(asCount('12'), 12);
+  assert.equal(asCount(' 7 '), 7);
+  assert.equal(asCount(2.9), 2);
+  assert.equal(asCount('2.9'), 2);
+  assert.equal(asCount(''), 0);
+  assert.equal(asCount('abc'), 0);
+  assert.equal(asCount(null), 0);
+  assert.equal(asCount(undefined), 0);
+  assert.equal(asCount(true), 0);
+  assert.equal(asCount(-3), 0);
+  assert.equal(asCount('-3'), 0);
+  assert.equal(asCount(Number.NaN), 0);
+  assert.equal(asCount(Number.POSITIVE_INFINITY), 0);
+});
+
+test('projectOverview fills zeros and empty strings for missing input', () => {
+  const projected = projectOverview(undefined);
+  assert.deepEqual(projected, {
+    actorsTotal: 0,
+    actorsActive: 0,
+    actorsNewToday: 0,
+    actorsNewThisWeek: 0,
+    nodesRegistered: 0,
+    subServersTotal: 0,
+    subServersRunning: 0,
+    subServersStopped: 0,
+    postsTotal: 0,
+    commentsTotal: 0,
+    likesTotal: 0,
+    followsTotal: 0,
+    postsToday: 0,
+    startedAt: '',
+    goVersion: '',
+    listenAddr: '',
+  });
+
+  assert.equal(projectOverview(null).actorsTotal, 0);
+  assert.equal(projectOverview({}).nodesRegistered, 0);
+  assert.equal(projectOverview({ actors: null }).actorsActive, 0);
+  assert.equal(projectOverview({ actors: { total: 'x' } }).actorsTotal, 0);
+});
+
+test('projectOverview reads nested numeric strings from the web DTO', () => {
+  const projected = projectOverview({
+    actors: { total: '120', active: '34', new_today: '2', new_this_week: '9' },
+    nodes: { registered: '18' },
+    sub_servers: { total: '5', running: '4', stopped: '1' },
+    social: {
+      total_posts: '300',
+      total_comments: '410',
+      total_likes: '900',
+      total_follows: '55',
+      posts_today: '6',
+    },
+    system: {
+      started_at: '2026-12-20T08:00:00Z',
+      go_version: 'go1.25',
+      listen_addr: ':8080',
+    },
+  });
+
+  assert.equal(projected.actorsTotal, 120);
+  assert.equal(projected.actorsActive, 34);
+  assert.equal(projected.actorsNewToday, 2);
+  assert.equal(projected.actorsNewThisWeek, 9);
+  assert.equal(projected.nodesRegistered, 18);
+  assert.equal(projected.subServersTotal, 5);
+  assert.equal(projected.subServersRunning, 4);
+  assert.equal(projected.subServersStopped, 1);
+  assert.equal(projected.postsTotal, 300);
+  assert.equal(projected.commentsTotal, 410);
+  assert.equal(projected.likesTotal, 900);
+  assert.equal(projected.followsTotal, 55);
+  assert.equal(projected.postsToday, 6);
+  assert.equal(projected.startedAt, '2026-12-20T08:00:00Z');
+  assert.equal(projected.goVersion, 'go1.25');
+  assert.equal(projected.listenAddr, ':8080');
+});
+
+test('projectActorRows handles empty arrays, envelopes and missing fields', () => {
+  assert.deepEqual(projectActorRows([]), []);
+  assert.deepEqual(projectActorRows({ items: [] }), []);
+  assert.deepEqual(projectActorRows(undefined), []);
+  assert.deepEqual(projectActorRows(null), []);
+  assert.deepEqual(projectActorRows('not-a-payload'), []);
+
+  const rows = projectActorRows([
+    {
+      ptid: 'pt_1',
+      preferred_username: 'alice',
+      name: 'Alice',
+      email: 'alice@example.com',
+      summary: 'builder',
+      avatar_url: 'https://example.com/a.png',
+      created_at: '2026-12-01T00:00:00Z',
+    },
+    { ptid: 'pt_2', preferred_username: 'bob' },
+    { name: 'Nameless' },
+    null,
+    'garbage',
+  ]);
+
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows[0], {
+    ptid: 'pt_1',
+    username: 'alice',
+    name: 'Alice',
+    displayName: 'Alice',
+    email: 'alice@example.com',
+    summary: 'builder',
+    avatarUrl: 'https://example.com/a.png',
+    createdAt: '2026-12-01T00:00:00Z',
+  });
+  assert.equal(rows[1].displayName, 'bob');
+  assert.equal(rows[1].email, '');
+  assert.equal(rows[2].ptid, '');
+  assert.equal(rows[2].displayName, 'Nameless');
+
+  const enveloped = projectActorRows({ items: [{ ptid: 'pt_9', preferred_username: 'carol' }] });
+  assert.equal(enveloped.length, 1);
+  assert.equal(enveloped[0].displayName, 'carol');
+});
+
+test('projectAuditLogRows normalizes ids and drops malformed entries', () => {
+  const logs = projectAuditLogRows({
+    items: [
+      { id: 7, username: 'owner', action: 'actor.revoke', resource: 'pt_2', created_at: 't1' },
+      { action: 'login' },
+      42,
+    ],
+  });
+  assert.equal(logs.length, 2);
+  assert.equal(logs[0].id, '7');
+  assert.equal(logs[0].username, 'owner');
+  assert.equal(logs[0].action, 'actor.revoke');
+  assert.equal(logs[0].resource, 'pt_2');
+  assert.equal(logs[1].id, '');
+  assert.equal(logs[1].action, 'login');
+});
