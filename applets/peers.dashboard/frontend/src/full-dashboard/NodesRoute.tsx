@@ -104,8 +104,8 @@ function RegistrationCard({ registration }: { registration: NodeRegistrationProj
 
       {registration.namespaces.length > 0 ? (
         <view style={fdStyles.nodeChipRow}>
-          {registration.namespaces.map((namespace) => (
-            <view key={namespace} style={fdStyles.badge}>
+          {registration.namespaces.map((namespace, index) => (
+            <view key={`${namespace}-${index}`} style={fdStyles.badge}>
               <text style={fdStyles.badgeText}>{namespace}</text>
             </view>
           ))}
