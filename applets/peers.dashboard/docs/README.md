@@ -17,17 +17,24 @@ This split is intentional: copying the source preserves inventory and build evid
 
 Evidence and command output are stored in the selected peers-social worktree under `.local/reports/dashboard-pluginization-20261219/`.
 
-## Remaining architecture decisions
+## User decisions (2026-12-20)
 
-### React Dashboard runtime
+1. **Dashboard runtime:** keep Dashboard APIs Station-hosted and rewrite the complete management surface in ReactLynx/Lynx UI so it can run as the official cross-platform applet. The legacy React Web tree remains as migration reference and Station-hosted fallback until page parity and Host auth/data closure are complete.
+2. **Cross-repository UI dependencies:** use local sibling references first, equivalent to a Go `replace` directive. `web/package.json` declares relative `link:` specs for `@peers-touch/ui` and `@peers-touch/ui-composite`; `pnpm --dir applets/peers.dashboard/web run link:local-ui` recreates development symlinks. Semver publishing is deferred. The ReactLynx surface must not import these React DOM packages.
+3. **Backend extraction:** approved proceeding with the Station adapter/module strategy below; execution remains incremental and must preserve the active Station routes until parity evidence passes.
 
-The existing Desktop applet host supports Lynx/Lynx Web bundles. The full React Dashboard depends on React DOM, Ant Design, charts, hash routing, and Dashboard session behavior. Options:
+## Remaining implementation work
 
-1. Keep the full Dashboard Station-hosted and use the Lynx plugin for privileged quick management.
-2. Add a constrained `web-spa` applet runtime and extend the Desktop host, CSP, bridge, navigation, and asset lifecycle.
-3. Rewrite the complete Dashboard in ReactLynx/Lynx UI.
+### ReactLynx Dashboard rewrite
 
-The migration currently preserves option 1 while keeping option 2 or 3 available after a host contract decision.
+The existing Desktop applet host supports Lynx/Lynx Web bundles. The full React Dashboard depends on React DOM, Ant Design, charts, hash routing, and Dashboard session behavior, so the rewrite is being performed page-by-page around a framework-agnostic route catalog, typed data projections, and injected backend transport.
+
+Required closure before claiming parity:
+
+1. Finish all 15 route surfaces: overview, actors, sessions, nodes, subservers, storage, OSS, security, system, logs, transport, relay attachments, access gates, AI, and federation.
+2. Define the ReactLynx-to-Station data/auth bridge. The current Host network bridge attaches the active Station session token to non-gateway services; the legacy Dashboard API uses its own JWT, so the adapter must either add a reviewed Host auth-header capability or expose Dashboard use cases through a Station-owned applet BFF/gateway.
+3. Migrate table/form/chart interactions using `@lynx-js/lynx-ui`, native Lynx elements, or an explicitly approved native/embedded-WebView extension for chart-heavy pages.
+4. Build both `main.lynx.bundle` and `main.web.bundle`, update integrity hashes, install the new revision in fedlab-a, and verify the real in-window applet after user login.
 
 ### Go module and Station adapter extraction
 
@@ -43,4 +50,4 @@ Possible sequencing:
 
 ### Cross-repository Web UI dependencies
 
-The React migration currently needs `@peers-touch/ui` and `@peers-touch/ui-composite` from peers-social. The verification workspace uses local links and a local icon resolution workaround. A portable plugin build requires publishing versioned UI packages, vendoring the required components, or defining another explicit package-consumption contract.
+The React migration currently needs `@peers-touch/ui` and `@peers-touch/ui-composite` from the sibling peers-social checkout. The committed local `link:` specs and `link:local-ui` script are the interim replacement strategy; a portable published-plugin build still requires versioned UI packages or vendored components later.
