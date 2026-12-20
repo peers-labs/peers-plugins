@@ -25,7 +25,7 @@ import {
 import { overviewCards, type DashboardViewModel, type OverviewSnapshot, type PluginRow } from './dashboard-model.ts';
 import { gatewayTransport as transport } from './infrastructure/capability/gatewayTransport.ts';
 import { FullDashboardApp } from './full-dashboard/FullDashboardApp.tsx';
-import { unavailableDashboardBackend } from './full-dashboard/dashboard-data.ts';
+import { dashboardBackend } from './infrastructure/capability/dashboardBackend.ts';
 
 type Tab = 'overview' | 'plugins';
 type LoadPhase = 'loading' | 'ready' | 'denied' | 'error';
@@ -493,7 +493,7 @@ function AppShell() {
     return (
       <view style={styles.fullShell}>
         <ModeSwitch mode={mode} onChange={setMode} />
-        <FullDashboardApp backend={unavailableDashboardBackend} />
+        <FullDashboardApp backend={dashboardBackend} />
       </view>
     );
   }
