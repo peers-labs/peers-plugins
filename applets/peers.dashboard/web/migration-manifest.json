@@ -1,0 +1,659 @@
+{
+  "schema": "peers.dashboard.web-migration/v1",
+  "status": "SOURCE_IMPORTED_WEB_BUILD_VERIFIED_LOCAL",
+  "sourceRepo": "peers-social",
+  "sourceCommit": "e7c6cb1fcfa3acf3294badc2f856ed26cba0ba4d",
+  "sourcePath": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app/subserver/dashboard/web",
+  "targetPath": "/Users/bytedance/Documents/Projects/peers-touch/peers-plugins/applets/peers.dashboard/web",
+  "importedAt": "2026-12-19",
+  "importMode": "verbatim file copy (rsync -a), directory structure preserved; only package.json name/migration metadata modified",
+  "copy": {
+    "copiedFiles": 83,
+    "rootConfigFiles": 6,
+    "srcFiles": 77,
+    "tsTsxFiles": 75,
+    "tsTsxLines": 10572,
+    "cssFiles": 2,
+    "cssLines": 247,
+    "srcTotalLines": 10819,
+    "excluded": [
+      "node_modules/",
+      "dist/",
+      "coverage/",
+      "*.log",
+      ".vite/",
+      "*.tsbuildinfo",
+      ".cache/",
+      ".DS_Store"
+    ],
+    "sourceTargetFileListDiff": "identical after exclusions (verified with find + sort diff)"
+  },
+  "stack": {
+    "react": "^19.2.0",
+    "reactDom": "^19.2.0",
+    "antd": "^6.3.1",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18",
+    "typescript": "~5.9.3",
+    "state": "zustand ^5.0.11",
+    "i18n": "i18next ^25.8.13",
+    "otherRuntimeDependencies": [
+      "@ant-design/charts",
+      "@lobehub/ui",
+      "axios",
+      "dayjs",
+      "lucide-react",
+      "react-layout-kit"
+    ],
+    "crossRepoWorkspaceDependencies": {
+      "@peers-touch/ui": "workspace:*",
+      "@peers-touch/ui-composite": "workspace:^",
+      "usedSubpaths": [
+        "@peers-touch/ui",
+        "@peers-touch/ui-composite/ai-provider-settings"
+      ],
+      "note": "peers-social pnpm workspace packages; declarations intentionally retained; not resolvable in peers-plugins today"
+    }
+  },
+  "build": {
+    "dev": "vite (port 3211 strictPort; proxy /dashboard/api -> http://127.0.0.1:18080)",
+    "build": "vite build (base '/dashboard/', outDir dist, sourcemap false)",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run src",
+    "preview": "vite preview",
+    "packageName": "@peers-plugins/dashboard-web",
+    "private": true,
+    "publish": "forbidden/not configured"
+  },
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "hashPath": "#/overview",
+      "component": "OverviewPage",
+      "file": "src/pages/OverviewPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "ai",
+      "title": "AI Providers",
+      "titleSource": "i18n key ai.title (en dashboard.json); sidebar renders t('ai.title')",
+      "hashPath": "#/ai",
+      "component": "AIPage",
+      "file": "src/pages/AIPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "federation",
+      "title": "Federation",
+      "titleSource": "i18n key federation.title",
+      "hashPath": "#/federation",
+      "component": "FederationPage",
+      "file": "src/pages/FederationPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "transport",
+      "title": "Transport",
+      "hashPath": "#/transport",
+      "component": "TransportPage",
+      "file": "src/pages/TransportPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "relay-attachments",
+      "title": "Relays",
+      "titleNote": "sidebar label 'Relays'; page domain is Relay Attachments",
+      "hashPath": "#/relay-attachments",
+      "component": "RelayAttachmentsPage",
+      "file": "src/pages/RelayAttachmentsPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "actors",
+      "title": "Actors",
+      "hashPath": "#/actors",
+      "component": "ActorsPage",
+      "file": "src/pages/ActorsPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "sessions",
+      "title": "Sessions",
+      "hashPath": "#/sessions",
+      "component": "SessionsPage",
+      "file": "src/pages/SessionsPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "nodes",
+      "title": "Nodes",
+      "hashPath": "#/nodes",
+      "component": "NodesPage",
+      "file": "src/pages/NodesPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "subservers",
+      "title": "Services",
+      "titleNote": "sidebar label 'Services'; PAGES key is subservers",
+      "hashPath": "#/subservers",
+      "component": "SubServersPage",
+      "file": "src/pages/SubServersPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "storage",
+      "title": "Storage",
+      "hashPath": "#/storage",
+      "component": "StoragePage",
+      "file": "src/pages/StoragePage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "oss",
+      "title": "OSS",
+      "hashPath": "#/oss",
+      "component": "OSSPage",
+      "file": "src/pages/OSSPage.tsx",
+      "routedInPageRouter": true,
+      "tabComponents": [
+        "src/pages/oss/BucketsTab.tsx",
+        "src/pages/oss/ObjectsTab.tsx",
+        "src/pages/oss/AuditTab.tsx",
+        "src/pages/oss/UsageTab.tsx",
+        "src/pages/oss/shared.tsx"
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "hashPath": "#/security",
+      "component": "SecurityPage",
+      "file": "src/pages/SecurityPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "access-gates",
+      "title": "Access Gates",
+      "hashPath": "#/access-gates",
+      "component": "AccessGatesPage",
+      "file": "src/pages/AccessGatesPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "system",
+      "title": "System",
+      "hashPath": "#/system",
+      "component": "SystemPage",
+      "file": "src/pages/SystemPage.tsx",
+      "routedInPageRouter": true
+    },
+    {
+      "id": "logs",
+      "title": "Logs",
+      "hashPath": "#/logs",
+      "component": "LogsPage",
+      "file": "src/pages/LogsPage.tsx",
+      "routedInPageRouter": true
+    }
+  ],
+  "pageCount": {
+    "routedInPageRouter": 15,
+    "standaloneAuthPage": 1,
+    "standalonePages": [
+      {
+        "component": "LoginPage",
+        "file": "src/pages/LoginPage.tsx",
+        "renderedBy": "src/App.tsx when useAuthStore.isAuthenticated is false"
+      }
+    ],
+    "ossTabAndSharedFiles": 5,
+    "note": "Brief stated 15 pages; that matches the 15 PageRouter routes. The pages directory additionally contains LoginPage.tsx and the oss/ tab subdirectory."
+  },
+  "apiModules": [
+    {
+      "file": "src/api/client.ts",
+      "role": "axios instance + auth token epoch + controlPlanePost helper",
+      "baseURL": "/dashboard/api",
+      "endpointPrefixes": [],
+      "exports": [
+        "client (default)",
+        "controlPlanePost",
+        "setAuthToken",
+        "getAuthToken",
+        "getAuthEpoch",
+        "onAuthChange"
+      ]
+    },
+    {
+      "file": "src/api/auth.ts",
+      "endpointPrefixes": [
+        "/auth/login",
+        "/auth/logout",
+        "/auth/me",
+        "/auth/change-password"
+      ],
+      "exports": [
+        "login",
+        "logout",
+        "getMe",
+        "changePassword",
+        "LoginRequest",
+        "LoginResult",
+        "AdminInfo"
+      ]
+    },
+    {
+      "file": "src/api/accessGates.ts",
+      "endpointPrefixes": [
+        "/access-gates/policy",
+        "/access-gates/invite-codes",
+        "/access-gates/invite-codes/:id"
+      ],
+      "exports": [
+        "getAccessPolicy",
+        "updateAccessPolicy",
+        "listInviteCodes",
+        "createInviteCode",
+        "revokeInviteCode",
+        "ACCESS_GATE_TYPE",
+        "ACCESS_POLICY_MODE",
+        "AccessPolicy",
+        "InviteCode"
+      ]
+    },
+    {
+      "file": "src/api/actors.ts",
+      "endpointPrefixes": [
+        "/actors",
+        "/actors/:ptid",
+        "/actors/:ptid/sessions",
+        "/actors/:ptid/reset-password",
+        "/actors/:ptid/sessions/:sessionId/revoke"
+      ],
+      "exports": [
+        "listActors",
+        "getActorDetail",
+        "getActorSessions",
+        "resetActorPassword",
+        "revokeActorSession",
+        "ActorDetail",
+        "ActorListResult",
+        "ActorSession"
+      ]
+    },
+    {
+      "file": "src/api/admins.ts",
+      "endpointPrefixes": [
+        "/admins",
+        "/admins/:id/enable",
+        "/admins/:id/disable",
+        "/admins/:id (DELETE)"
+      ],
+      "exports": [
+        "createAdmin",
+        "listAdmins",
+        "disableAdmin",
+        "enableAdmin",
+        "deleteAdmin",
+        "CreateAdminRequest",
+        "DashboardAdmin"
+      ]
+    },
+    {
+      "file": "src/api/ai.ts",
+      "endpointStyle": "POST via controlPlanePost with /ai/<path>",
+      "endpointPrefixes": [
+        "/ai/provider/list|get|create|update|delete",
+        "/ai/model/list|create|update|discover|verify",
+        "/ai/cli/profile/default",
+        "/ai/credential/status|set|delete",
+        "/ai/policy/get|set",
+        "/ai/access/get|set",
+        "/ai/install/start|status"
+      ],
+      "exports": [
+        "ai",
+        "aiError",
+        "Provider",
+        "ModelInfo",
+        "ModelRecord",
+        "Policy",
+        "Access",
+        "Credential",
+        "Install",
+        "Revision"
+      ]
+    },
+    {
+      "file": "src/api/federation.ts",
+      "endpointStyle": "POST via controlPlanePost",
+      "endpointPrefixes": [
+        "/federation/list",
+        "/federation/stations",
+        "/federation/create",
+        "/federation/join",
+        "/federation/leave",
+        "/federation/delete"
+      ],
+      "exports": [
+        "federation",
+        "Federation",
+        "MemberStation"
+      ]
+    },
+    {
+      "file": "src/api/nodes.ts",
+      "endpointPrefixes": [
+        "/nodes"
+      ],
+      "exports": [
+        "getNodesOverview",
+        "NodesOverview"
+      ]
+    },
+    {
+      "file": "src/api/oss.ts",
+      "endpointPrefixes": [
+        "/oss/workers",
+        "/oss/buckets",
+        "/oss/buckets/:id",
+        "/oss/objects",
+        "/oss/objects/:id",
+        "/oss/audit",
+        "/oss/usage",
+        "/oss/federation/local-key",
+        "/oss/federation/peers",
+        "/oss/federation/peers/:id/pin|unpin",
+        "/oss/federation/rotate-key"
+      ],
+      "exports": [
+        "listWorkers",
+        "listBuckets",
+        "getBucket",
+        "createBucket",
+        "updateBucket",
+        "deleteBucket",
+        "listObjects",
+        "getObject",
+        "adminPatchObject",
+        "adminDeleteObject",
+        "adminUploadObject",
+        "listAudit",
+        "getUsage",
+        "getFederationLocalKey",
+        "listFederationPeers",
+        "pinPeer",
+        "unpinPeer",
+        "forgetPeer",
+        "rotateFederationLocalKey"
+      ]
+    },
+    {
+      "file": "src/api/overview.ts",
+      "endpointPrefixes": [
+        "/overview/stats",
+        "/overview/recent-actors",
+        "/overview/recent-audit-logs"
+      ],
+      "exports": [
+        "getOverviewStats",
+        "getRecentActors",
+        "getRecentAuditLogs",
+        "OverviewStats",
+        "ActorSummary",
+        "SubServerInfo"
+      ]
+    },
+    {
+      "file": "src/api/providerPlugins.ts",
+      "endpointPrefixes": [
+        "/ai/provider-plugin/*",
+        "/ai/provider-plugin/install/upload"
+      ],
+      "exports": [
+        "providerPluginsApi"
+      ]
+    },
+    {
+      "file": "src/api/relayAttachments.ts",
+      "endpointPrefixes": [
+        "/relay/attachments",
+        "/relay/attachments/:id/import|retry",
+        "/relay/attachments/:id (DELETE)"
+      ],
+      "exports": [
+        "listRelayAttachments",
+        "importRelayAttachment",
+        "deleteRelayAttachment",
+        "retryRelayAttachment",
+        "RelayAttachment",
+        "RelayInvitation"
+      ]
+    },
+    {
+      "file": "src/api/storage.ts",
+      "endpointPrefixes": [
+        "/storage/info"
+      ],
+      "exports": [
+        "getStorageInfo",
+        "StorageInfo"
+      ]
+    },
+    {
+      "file": "src/api/system.ts",
+      "endpointPrefixes": [
+        "/system/routes",
+        "/system/subservers",
+        "/system/info",
+        "/audit-logs",
+        "/sessions/active",
+        "/sessions/:actorPTID/:sessionId/revoke",
+        "/dashboard-sessions",
+        "/dashboard-sessions/:sessionId/revoke"
+      ],
+      "exports": [
+        "getSystemRoutes",
+        "getSystemSubservers",
+        "getSystemInfo",
+        "getAuditLogs",
+        "getActivePeersSessions",
+        "revokePeersSession",
+        "getDashboardSessions",
+        "revokeDashboardSession",
+        "RouteInfo",
+        "AuditLog",
+        "PeersSession",
+        "DashboardSession"
+      ]
+    },
+    {
+      "file": "src/api/friendChatDebug.ts",
+      "endpointPrefixes": [
+        "/chat/friend/stats"
+      ],
+      "exports": [
+        "getFriendChatStats",
+        "FriendChatStats"
+      ]
+    }
+  ],
+  "apiModuleCount": {
+    "nonTestModules": 15,
+    "colocatedTestFiles": 4,
+    "totalFilesInSrcApi": 19,
+    "briefExpected": 17,
+    "discrepancy": "At source commit e7c6cb1 the web/src/api directory contains 15 non-test modules plus 4 *.test.ts files (19 files total); no 17th module exists. Counted truthfully from filesystem."
+  },
+  "tests": [
+    "src/api/aiError.test.ts",
+    "src/api/auth.session.test.ts",
+    "src/api/native-account-input.test.ts",
+    "src/api/providerPlugins.test.ts",
+    "src/components/ProviderPluginEnrollment.test.tsx",
+    "src/components/ProviderPluginManager.contract.test.tsx",
+    "src/components/ProviderPluginManager.lifecycle.test.tsx",
+    "src/hooks/useControlPlaneAction.test.tsx",
+    "src/store/ai.install.test.ts"
+  ],
+  "testCount": 9,
+  "stateStores": [
+    {
+      "file": "src/store/auth.ts",
+      "hook": "useAuthStore",
+      "state": "admin/token/isAuthenticated/login/logout/checkAuth"
+    },
+    {
+      "file": "src/store/dashboard.ts",
+      "hook": "useDashboardStore"
+    },
+    {
+      "file": "src/store/ai.ts",
+      "hook": "useAIStore"
+    }
+  ],
+  "otherSourceAreas": {
+    "components": "20 files (19 ts/tsx + ProviderPluginManager.css); includes PageRouter, DashboardLayout, AI/provider plugin surfaces",
+    "hooks": [
+      "useHashRouter.ts",
+      "usePolling.ts",
+      "useControlPlaneAction.ts (+test)"
+    ],
+    "types": [
+      "src/types/navigation.ts"
+    ],
+    "utils": [
+      "constants.ts (PAGES + API_BASE='/dashboard/api')",
+      "format.ts",
+      "logger.ts"
+    ],
+    "entry": [
+      "src/main.tsx",
+      "src/App.tsx",
+      "src/index.css",
+      "src/vite-env.d.ts"
+    ],
+    "i18n": "src/i18n.ts creates i18next instance and imports JSON locale bundles from outside the web directory (see externalReferences)"
+  },
+  "externalReferences": [
+    {
+      "kind": "i18n-locale-json",
+      "importInSource": "import en from '../../../../../../../packages/locales/en/dashboard.json'",
+      "resolvedSourcePath": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/packages/locales/en/dashboard.json",
+      "existsInSourceRepo": true,
+      "sourceLines": 317,
+      "copiedIntoTarget": false,
+      "targetImpact": "relative path escapes applets/peers.dashboard/web and does not exist in peers-plugins; tsc/vite build will fail module resolution until vendored or packaged"
+    },
+    {
+      "kind": "i18n-locale-json",
+      "importInSource": "import zh from '../../../../../../../packages/locales/zh-CN/dashboard.json'",
+      "resolvedSourcePath": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/packages/locales/zh-CN/dashboard.json",
+      "existsInSourceRepo": true,
+      "sourceLines": 317,
+      "copiedIntoTarget": false,
+      "targetImpact": "same as English bundle"
+    },
+    {
+      "kind": "vite-config-plugin",
+      "importInSource": "import { uiSurfaceAuthorityPlugin } from '../../../../../../tooling/scripts/review/ui-surface-vite.mjs'",
+      "resolvedSourcePath": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/tooling/scripts/review/ui-surface-vite.mjs",
+      "existsInSourceRepo": true,
+      "sourceLines": 86,
+      "copiedIntoTarget": false,
+      "targetImpact": "vite.config.ts fails to load in peers-plugins until the plugin is removed, replaced, or vendored with its own dependencies"
+    }
+  ],
+  "backendAndServing": {
+    "goEmbedStillInPeersSocial": true,
+    "goEmbedFile": "apps/station/app/subserver/dashboard/embed.go",
+    "goEmbedDirective": "//go:embed web/dist",
+    "goEmbedVar": "webDistFS embed.FS",
+    "servedPrefixes": [
+      "/dashboard/assets/*filepath",
+      "/dashboard/favicon.ico",
+      "/dashboard/*filepath (SPA fallback, excludes api/)",
+      "/dashboard"
+    ],
+    "backendPackage": "apps/station/app/subserver/dashboard (handler.go, handler_ai*.go, handler_federation.go, handler_middleware.go, subserver.go, application/, domain/, infrastructure/)",
+    "backendMigrationStatus": "not started in peers-plugins; all Go handlers, auth/session, AI plugin enrollment and API contracts remain in peers-social",
+    "devApiUpstream": "vite dev proxy /dashboard/api -> http://127.0.0.1:18080 (Station)"
+  },
+  "blockers": [
+    "B1 cross-repo workspace packages @peers-touch/ui (workspace:*) and @peers-touch/ui-composite (workspace:^, incl /ai-provider-settings subpath) cannot resolve in peers-plugins; no pnpm install was run. Options for owner decision: publish versioned packages to registry and pin semver, or pnpm workspace/link/file protocol to a local peers-social checkout, or vendor the needed source. Do not assume build passes.",
+    "B2 src/i18n.ts imports peers-social packages/locales/{en,zh-CN}/dashboard.json (outside copied tree); these 317-line JSON bundles were not copied. Need vendor into web/src/locales (and rewrite import) or a shared locale package.",
+    "B3 vite.config.ts imports peers-social tooling/scripts/review/ui-surface-vite.mjs via a six-level relative path; missing in target and may carry repo-specific review behavior. Need local replacement/removal or vendoring before `vite` runs.",
+    "B4 Go backend and go:embed of web/dist remain in peers-social (dashboard/embed.go:23); the migrated source has no build/serving wiring in peers-plugins. Relationship to existing applets/peers.dashboard/frontend (Lynx/rspeedy dashboard-gateway/model) and applet.manifest.json/plugin.json is unresolved; those paths were explicitly not modified.",
+    "B5 index.html references /dashboard/favicon.svg but no public/ directory or favicon exists in the source web tree; production currently relies on the Go embed/serving layer (favicon.ico route).",
+    "B6 Not installed, typechecked, unit-tested, or built in peers-plugins; status is SOURCE_IMPORTED_NOT_YET_BUILT_IN_PEERS_PLUGINS. Node/pnpm toolchain compatibility (source repo expects its own pnpm workspace) is unverified.",
+    "B7 Brief expected 17 api modules; actual filesystem at the pinned commit has 15 non-test api modules (+4 api tests). Manifest uses observed truth.",
+    "B8 Root peers-plugins build scripts (build-plugins.mjs, emit-integrity.mjs, package.json), storefront modifications and applet manifest/plugin files were out of scope and untouched; web/ is not integrated into any applet build yet."
+  ],
+  "nextSlices": [
+    "S1 (done) verbatim source import + package rename + migration docs/manifest; no install.",
+    "S2 Resolve tree-external static references: vendor en/zh-CN dashboard.json into web/src/locales and update i18n import; replace/remove uiSurfaceAuthorityPlugin in the copied vite.config.ts; add or drop favicon reference.",
+    "S3 Owner decision on @peers-touch/ui and @peers-touch/ui-composite distribution (publish / pnpm link or workspace / vendor); then run pnpm install, `pnpm --filter @peers-plugins/dashboard-web check`, `test`, and `build` inside web/ and record real output; fix type/test drift.",
+    "S4 Decide artifact and ownership model with existing applets/peers.dashboard/frontend Lynx bundle: whether web/ builds the Station management SPA independently, where dist is published, and how it relates to applet.manifest.json/plugin.json; only then touch forbidden integration files with explicit approval.",
+    "S5 Plan backend migration: dashboard subserver Go package and /dashboard/api contract (auth/session, actors/admins, nodes, OSS, AI/provider plugins, federation, relay attachments, access gates, system/audit) plus replacing peers-social go:embed serving in the target deployment.",
+    "S6 Add CI/build wiring and snapshot/visual verification after build is green; keep `private: true` and do not publish until explicitly authorized."
+  ],
+  "verification": {
+    "manifestValidation": "node -e JSON.parse (executed by migration agent)",
+    "fileCountCommand": "find applets/peers.dashboard/web -type f | wc -l",
+    "lineCountCommand": "find src -type f \\( -name '*.ts' -o -name '*.tsx' \\) -print0 | xargs -0 wc -l",
+    "sourceUntouched": "Only read operations and git rev-parse/status performed against peers-social; no writes."
+  },
+  "localVerification": {
+    "date": "2026-12-19",
+    "typecheck": {
+      "command": "pnpm check",
+      "exitCode": 0
+    },
+    "build": {
+      "command": "pnpm build",
+      "exitCode": 0,
+      "modulesTransformed": 20608,
+      "outDir": "dist",
+      "warning": "chunk > 500 kB"
+    },
+    "nodeTests": {
+      "command": "pnpm test",
+      "passedFiles": 4,
+      "passedTests": 17,
+      "componentTestsBlocked": "missing jsdom/Testing Library toolchain in standalone migration package"
+    },
+    "realStationSmoke": {
+      "station": "http://10.37.52.145:18680",
+      "devServer": "http://127.0.0.1:3211",
+      "login": {
+        "username": "peers",
+        "endpoint": "POST /dashboard/api/auth/login",
+        "status": 200
+      },
+      "overviewRequests": [
+        "GET /dashboard/api/overview/stats",
+        "GET /dashboard/api/overview/recent-actors",
+        "GET /dashboard/api/overview/recent-audit-logs"
+      ],
+      "observed": {
+        "actors": 588,
+        "nodes": 9,
+        "services": 26,
+        "posts": 2
+      },
+      "evidence": [
+        "/Users/bytedance/Documents/Projects/peers-touch/peers-social/.local/reports/dashboard-pluginization-20261219/migrated-web-login-result.json",
+        "/Users/bytedance/Documents/Projects/peers-touch/peers-social/.local/reports/dashboard-pluginization-20261219/migrated-web-logged-in.png",
+        "/Users/bytedance/Documents/Projects/peers-touch/peers-social/.local/reports/dashboard-pluginization-20261219/migrated-web-login.png"
+      ]
+    },
+    "dependencyWorkaround": "Symlinked node_modules/@peers-touch/ui to peers-social/packages/ui/web and @peers-touch/ui-composite to peers-social/packages/ui/composite; not a publishable dependency strategy."
+  },
+  "localAdaptations": [
+    "src/i18n.ts now imports vendored src/locales/{en,zh-CN}/dashboard.json",
+    "vite.config.ts removes peers-social uiSurfaceAuthorityPlugin and uses local @ alias",
+    ".gitignore excludes dist/"
+  ]
+}

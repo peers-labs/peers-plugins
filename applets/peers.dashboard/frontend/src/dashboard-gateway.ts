@@ -5,11 +5,13 @@
  * SDK: the React layer adapts `sdk.network` to the structural
  * {@link GatewayTransport}, while tests inject a loopback/fetch transport.
  *
- * The DTOs mirror the real Station contract:
- * - `apps/station/app/subserver/extensibility/gateway/catalog.go`
- *   (`CatalogPolicy`, `InstallState`, numeric `TrustTier` 0..=3)
- * - `.../gateway/hertzadapter/admin.go` (overview/plugins/revocations)
- * - `.../gateway/hertzadapter/plugins_admin.go` (uninstall)
+ * The DTOs mirror the real Station extensibility gateway contract:
+ * - `extensibility/gateway/catalog.go` (`CatalogPolicy`, `InstallState`,
+ *   numeric `TrustTier` 0..=3)
+ * - `extensibility/gateway/hertzadapter/admin.go`
+ *   (overview/plugins/revocations)
+ * - `extensibility/gateway/hertzadapter/plugins_admin.go`
+ *   (install/uninstall)
  *
  * The applet never makes trust/role decisions locally. It renders the
  * gateway's verdict: a successful admin-scope read is itself the
@@ -28,6 +30,7 @@ export const GATEWAY_SERVICE = 'plugin-gateway';
 
 export const PATH_OVERVIEW = '/api/v1/extensibility/overview';
 export const PATH_PLUGINS = '/api/v1/extensibility/plugins';
+export const PATH_INSTALL = '/api/v1/extensibility/plugins/install';
 export const PATH_REVOCATIONS = '/api/v1/extensibility/revocations';
 export const PATH_UNINSTALL = '/api/v1/extensibility/plugins/uninstall';
 
@@ -99,6 +102,7 @@ interface ActionEnvelope {
   code?: string;
   reason?: string;
   revoked?: Record<string, boolean>;
+  installed?: { pluginId?: string; pluginVersion?: string; installationId?: string };
   uninstalled?: { pluginId?: string; installationId?: string; removed?: number };
 }
 
@@ -303,6 +307,40 @@ export async function uninstallPolicy(
     throw new GatewayError('bad_response', 400, 'pluginId is required');
   }
   return postJson<ActionEnvelope>(transport, PATH_UNINSTALL, {
+    pluginId: target.pluginId,
+    pluginVersion: target.pluginVersion ?? '',
+    installationId: target.installationId ?? '',
+  });
+}
+
+export interface InstallPolicyTarget {
+  pluginId: string;
+  /** Station `installPolicyRequest.pluginVersion`; required server-side. */
+  pluginVersion?: string;
+  /** Station `installPolicyRequest.installationId`; required server-side. */
+  installationId?: string;
+}
+
+/**
+ * Register/upsert a verified plugin install policy through the admin
+ * `POST /plugins/install` endpoint (capability `admin.plugins.install`).
+ *
+ * The Station handler's `buildCatalogEntry` rejects an empty `pluginId`,
+ * `pluginVersion` or `installationId` with `400 invalid_policy`; this client
+ * only fail-fasts on `pluginId` (mirroring {@link uninstallPolicy}) and leaves
+ * the remaining validation to the server, whose `reason` is normalized into
+ * the thrown {@link GatewayError}. Trust/capabilities/rules/install-state
+ * fields are advanced policy inputs and intentionally not sent by the minimal
+ * dashboard form.
+ */
+export async function installPolicy(
+  transport: GatewayTransport,
+  target: InstallPolicyTarget,
+): Promise<ActionEnvelope> {
+  if (!target.pluginId) {
+    throw new GatewayError('bad_response', 400, 'pluginId is required');
+  }
+  return postJson<ActionEnvelope>(transport, PATH_INSTALL, {
     pluginId: target.pluginId,
     pluginVersion: target.pluginVersion ?? '',
     installationId: target.installationId ?? '',

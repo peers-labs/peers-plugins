@@ -3,7 +3,8 @@
  *
  * Two pages, per the minimal R4 slice:
  *  - Overview: read-only admin overview cards.
- *  - Plugins: catalog rows with trust/state/consent plus revoke/uninstall.
+ *  - Plugins: install-policy form plus catalog rows with trust/state/consent
+ *    and revoke/uninstall actions.
  *
  * All data and every authorization decision come from the D15 Station admin
  * gateway through the Host bridge (`sdk.network` + the `plugin-gateway`
@@ -16,12 +17,13 @@ import { sdk } from '@peers-touch/applet-sdk';
 
 import {
   GatewayError,
+  installPolicy,
   loadDashboard,
   revokeGrant,
   uninstallPolicy,
-  type GatewayTransport,
 } from './dashboard-gateway.ts';
 import { overviewCards, type DashboardViewModel, type OverviewSnapshot, type PluginRow } from './dashboard-model.ts';
+import { gatewayTransport as transport } from './infrastructure/capability/gatewayTransport.ts';
 
 type Tab = 'overview' | 'plugins';
 type LoadPhase = 'loading' | 'ready' | 'denied' | 'error';
@@ -38,20 +40,6 @@ const INITIAL_STATE: DashboardState = {
   viewModel: null,
   overview: null,
   message: '',
-};
-
-// The Host bridge resolves the `plugin-gateway` service to the user's Station
-// and attaches the short-TTL delegated bearer; the applet never sees a secret.
-const transport: GatewayTransport = {
-  async request(options) {
-    const response = await sdk.network.request<unknown>({
-      service: options.service,
-      path: options.path,
-      method: options.method,
-      body: options.body,
-    });
-    return { status: response.status, body: response.body };
-  },
 };
 
 const styles = {
@@ -89,6 +77,13 @@ const styles = {
   noticeBody: { fontSize: '13px', color: '#4a5750' } as const,
   refresh: { alignSelf: 'flex-start', paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '8px', backgroundColor: '#2f6a50' } as const,
   refreshText: { color: '#ffffff', fontSize: '13px' } as const,
+  field: { flexDirection: 'column', gap: '4px' } as const,
+  fieldLabel: { fontSize: '12px', color: '#5c6b63' } as const,
+  input: { height: '38px', borderRadius: '8px', borderWidth: '1px', borderColor: '#d6ddd8', backgroundColor: '#ffffff', paddingLeft: '10px', paddingRight: '10px', fontSize: '13px', color: '#1f2a24' } as const,
+  inputDisabled: { opacity: 0.5 } as const,
+  formHint: { fontSize: '11px', color: '#7a877f' } as const,
+  formError: { fontSize: '12px', color: '#8a3b32' } as const,
+  buttonDisabled: { opacity: 0.5 } as const,
 };
 
 function trustColor(trust: PluginRow['trust']): string {
@@ -166,10 +161,80 @@ function PluginRowView({
   );
 }
 
+interface InstallFormValues {
+  pluginId: string;
+  pluginVersion: string;
+  installationId: string;
+}
+
+const EMPTY_INSTALL_FORM: InstallFormValues = {
+  pluginId: '',
+  pluginVersion: '',
+  installationId: '',
+};
+
+function InstallFormView({
+  busy,
+  error,
+  onChange,
+  onSubmit,
+}: {
+  busy: boolean;
+  error: string;
+  onChange: (field: keyof InstallFormValues, value: string) => void;
+  onSubmit: () => void;
+}) {
+  const fields: Array<{ key: keyof InstallFormValues; label: string; placeholder: string }> = [
+    { key: 'pluginId', label: 'Plugin ID *', placeholder: 'peers.newtool' },
+    { key: 'pluginVersion', label: 'Plugin version *', placeholder: '1.2.3' },
+    { key: 'installationId', label: 'Installation ID *', placeholder: 'inst-new' },
+  ];
+  return (
+    <view style={styles.card}>
+      <text style={styles.rowName}>Register install policy</text>
+      <text style={styles.rowMeta}>
+        POST /api/v1/extensibility/plugins/install · requires admin.plugins.install
+      </text>
+      {fields.map((field) => (
+        <view key={field.key} style={styles.field}>
+          <text style={styles.fieldLabel}>{field.label}</text>
+          <input
+            style={{ ...styles.input, ...(busy ? styles.inputDisabled : {}) }}
+            placeholder={field.placeholder}
+            disabled={busy}
+            bindinput={(event: { detail: { value: string } }) =>
+              onChange(field.key, event.detail.value)
+            }
+          />
+        </view>
+      ))}
+      <text style={styles.formHint}>
+        Station requires pluginId, pluginVersion and installationId; trust, capabilities and
+        rules keep server defaults.
+      </text>
+      {error ? <text style={styles.formError}>{error}</text> : null}
+      <view
+        style={{ ...styles.button, alignSelf: 'flex-start', ...(busy ? styles.buttonDisabled : {}) }}
+        bindtap={() => {
+          if (!busy) onSubmit();
+        }}
+      >
+        <text style={styles.buttonText}>{busy ? 'Installing…' : 'Install plugin'}</text>
+      </view>
+    </view>
+  );
+}
+
 function DashboardApplet() {
   const [tab, setTab] = useState<Tab>('overview');
   const [state, setState] = useState<DashboardState>(INITIAL_STATE);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [installForm, setInstallForm] = useState<InstallFormValues>(EMPTY_INSTALL_FORM);
+  const [installing, setInstalling] = useState(false);
+  const [installError, setInstallError] = useState('');
+  // Lynx <input> is uncontrolled in @lynx-js/types 3.9; remount the form to
+  // clear the native fields after a successful submission.
+  const [installFormNonce, setInstallFormNonce] = useState(0);
 
   const refresh = () => {
     setState((current) => ({ ...current, phase: 'loading', message: '' }));
@@ -237,6 +302,44 @@ function DashboardApplet() {
       .finally(() => setBusyId(null));
   };
 
+  const handleInstallChange = (field: keyof InstallFormValues, value: string) => {
+    setInstallForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const handleInstall = () => {
+    const pluginId = installForm.pluginId.trim();
+    const pluginVersion = installForm.pluginVersion.trim();
+    const installationId = installForm.installationId.trim();
+    if (!pluginId) {
+      setInstallError('Plugin ID is required');
+      return;
+    }
+    // The Station Install handler rejects an empty pluginVersion or
+    // installationId with 400 invalid_policy (buildCatalogEntry); validate at
+    // the form boundary so the tap cannot send a request known to be rejected.
+    if (!pluginVersion || !installationId) {
+      setInstallError('Plugin version and installation ID are required by the Station gateway');
+      return;
+    }
+    if (installing) return;
+    setInstalling(true);
+    setInstallError('');
+    installPolicy(transport, { pluginId, pluginVersion, installationId })
+      .then(() => {
+        notify('Install policy registered');
+        setInstallForm(EMPTY_INSTALL_FORM);
+        setInstallError('');
+        setInstallFormNonce((nonce) => nonce + 1);
+        refresh();
+      })
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : 'Install failed';
+        setInstallError(message);
+        notify(message);
+      })
+      .finally(() => setInstalling(false));
+  };
+
   return (
     <view style={styles.page}>
       <view style={styles.header}>
@@ -290,6 +393,13 @@ function DashboardApplet() {
 
       {state.phase === 'ready' && state.viewModel && tab === 'plugins' ? (
         <view style={{ flexDirection: 'column', gap: '10px' }}>
+          <InstallFormView
+            key={installFormNonce}
+            busy={installing}
+            error={installError}
+            onChange={handleInstallChange}
+            onSubmit={handleInstall}
+          />
           {state.viewModel.consentQueue.length > 0 ? (
             <view style={styles.card}>
               <text style={styles.rowName}>Consent pending</text>
