@@ -15,14 +15,15 @@
     "dev": "vite",
     "build": "vite build",
     "check": "tsc --noEmit -p tsconfig.json",
+    "link:local-ui": "node ../scripts/link-local-ui.mjs",
     "preview": "vite preview",
     "test": "vitest run src"
   },
   "dependencies": {
     "@ant-design/charts": "^2.2.5",
     "@lobehub/ui": "^5.3.0",
-    "@peers-touch/ui": "workspace:*",
-    "@peers-touch/ui-composite": "workspace:^",
+    "@peers-touch/ui": "link:../../../../peers-social/packages/ui/web",
+    "@peers-touch/ui-composite": "link:../../../../peers-social/packages/ui/composite",
     "antd": "^6.3.1",
     "axios": "^1.6.2",
     "dayjs": "^1.11.10",

@@ -59,9 +59,23 @@ The evidence classes are intentionally separate:
 - `--with-live-gateway` installs/enables/resolves the plugin in the running fedlab-a Desktop data root through `http://127.0.0.1:3630` and verifies materialised bundle integrity.
 - `--with-desktop-runtime` mounts the Lynx bundle in a controlled Desktop Web runtime with a mock bridge. It does not prove authenticated Station data access.
 
+## Local UI package references
+
+The migrated React Web surface temporarily consumes `@peers-touch/ui` and
+`@peers-touch/ui-composite` from the sibling `peers-social` checkout. This is
+the JavaScript equivalent of a Go `replace` directive: the committed
+`web/package.json` uses relative `link:` specs, and
+`pnpm --dir applets/peers.dashboard/web run link:local-ui` can recreate the
+development symlinks after a clean install. Set `PEERS_SOCIAL_ROOT` when the
+sibling worktree is not at `../../../peers-social`.
+
+These local references are intended only until the UI packages are published
+with stable semver versions. The ReactLynx applet itself must not import these
+React DOM packages; Lynx surfaces use `@lynx-js/react` and `@lynx-js/lynx-ui`.
+
 ## Current boundary
 
-The full React Dashboard is not yet a Desktop applet bundle. The current Desktop applet host loads Lynx/Lynx Web artifacts, while the complete Dashboard uses React DOM, Ant Design, charts, routing, and Station session authentication. Until the host gains an approved Web SPA capability or the React surface is rewritten in ReactLynx, the full Dashboard remains Station-hosted.
+The user selected Station-hosted Dashboard APIs with a gradual ReactLynx/Lynx UI rewrite for the plugin surface. The legacy React + Ant Design source remains the complete Station-hosted Web admin surface and continues to build from this plugin repository using the local UI references above. The Lynx applet is being expanded page-by-page into the cross-platform Dashboard runtime; until that rewrite and its Host gateway/auth closure are complete, the Lynx bundle should not be described as feature-complete parity with all 15 Web pages.
 
 The Go service snapshot is also not yet an independently buildable plugin module. It retains the original Station module package paths and is compiled by the Station Go module. The backend migration manifest records the route, table, port, and test inventory required for the later `stationadapter` extraction.
 
