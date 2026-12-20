@@ -89,7 +89,7 @@ const frontendTest = spawnSync('pnpm', ['test'], {
   cwd: path.join(pluginRoot, 'frontend'),
   encoding: 'utf8',
 });
-check('Lynx dashboard gateway/model/route tests', frontendTest.status === 0, '18 node:test cases expected');
+check('Lynx dashboard gateway/model/route/actor tests', frontendTest.status === 0, 'pnpm test suite must pass');
 if (frontendTest.status !== 0) {
   console.error(frontendTest.stdout);
   console.error(frontendTest.stderr);

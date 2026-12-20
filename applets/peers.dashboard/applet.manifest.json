@@ -68,7 +68,9 @@
         "/api/v1/extensibility/revocations",
         "/api/v1/extensibility/dashboard/overview/stats",
         "/api/v1/extensibility/dashboard/overview/recent-actors",
-        "/api/v1/extensibility/dashboard/overview/recent-audit-logs"
+        "/api/v1/extensibility/dashboard/overview/recent-audit-logs",
+        "/api/v1/extensibility/dashboard/actors",
+        "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
       "stationPathPrefix": "/api/v1/extensibility",
@@ -95,8 +97,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:8cac9b15536d788e004dc97db79198228fa6d9258b20a071aaa7366f2b15f35c",
-      "main.web.bundle": "sha256:9a3b24ba61d709e909374af7804d0408b627e3869f45f5a05e76a794a06b3fa6"
+      "main.lynx.bundle": "sha256:71397a757cfb7561c6fb2e94fe00f55aaa98ca2982683ce3acbae4a68c005ff9",
+      "main.web.bundle": "sha256:1e857d1120fb4156855550151abd5584620ae7d54018ffbd54917d5565bc1fe9"
     }
   }
 }

@@ -3,7 +3,7 @@ import {
   GatewayError,
   type GatewayTransport,
 } from '../dashboard-gateway.ts';
-import type { DashboardBackend } from './dashboard-data.ts';
+import type { ActorListQuery, DashboardBackend } from './dashboard-data.ts';
 
 export const PATH_DASHBOARD_OVERVIEW_STATS =
   '/api/v1/extensibility/dashboard/overview/stats';
@@ -11,6 +11,7 @@ export const PATH_DASHBOARD_RECENT_ACTORS =
   '/api/v1/extensibility/dashboard/overview/recent-actors';
 export const PATH_DASHBOARD_RECENT_AUDIT_LOGS =
   '/api/v1/extensibility/dashboard/overview/recent-audit-logs';
+export const PATH_DASHBOARD_ACTORS = '/api/v1/extensibility/dashboard/actors';
 
 interface DashboardEnvelope {
   allowed?: boolean;
@@ -55,6 +56,26 @@ function withLimit(path: string, limit: number): string {
 }
 
 /**
+ * Build the Actors list query. Page is 1-based and defaults to 1; a
+ * non-positive page_size falls back to the Station default of 20 and the
+ * upper bound is clamped to 100. Search is trimmed and percent-encoded so
+ * spaces and `&` cannot inject extra query parameters.
+ */
+export function buildActorsPath(query: ActorListQuery): string {
+  const parsedPage = Math.floor(Number(query.page));
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const parsedPageSize = Math.floor(Number(query.pageSize));
+  const pageSize =
+    Number.isFinite(parsedPageSize) && parsedPageSize > 0
+      ? Math.min(100, parsedPageSize)
+      : 20;
+  const search = typeof query.search === 'string' ? query.search.trim() : '';
+  const params = [`page=${page}`, `page_size=${pageSize}`];
+  if (search.length > 0) params.push(`search=${encodeURIComponent(search)}`);
+  return `${PATH_DASHBOARD_ACTORS}?${params.join('&')}`;
+}
+
+/**
  * Bind the ReactLynx dashboard data contract to the official D15 plugin
  * gateway. The Host bridge injects the delegated token and enforces the
  * manifest path/capability allowlist; this adapter never stores credentials.
@@ -78,6 +99,10 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
         withLimit(PATH_DASHBOARD_RECENT_AUDIT_LOGS, limit),
       );
       return envelope.items ?? [];
+    },
+    async listActors(query) {
+      const envelope = await getDashboardEnvelope(transport, buildActorsPath(query));
+      return envelope.data ?? {};
     },
   };
 }

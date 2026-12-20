@@ -2,17 +2,18 @@
  * Next-generation Dashboard — first ReactLynx vertical slice.
  *
  * The shell renders the complete 15-route catalog with a horizontally
- * scrollable chip navigation and a vertically scrolling content region. Only
- * Overview is data-wired, through an injected {@link DashboardBackend}; the
- * other 14 routes render an honest migration-slice panel that lists the web
- * source page, API modules, complexity and required Lynx components without
- * fabricating data.
+ * scrollable chip navigation and a vertically scrolling content region, both
+ * using the @lynx-js/lynx-ui ScrollView. Overview and Actors are data-wired
+ * through an injected {@link DashboardBackend}; the other 13 routes render an
+ * honest migration-slice panel that lists the web source page, API modules,
+ * complexity and required Lynx components without fabricating data.
  *
  * No component in this tree calls `fetch`, imports React DOM packages, or
  * reaches the network directly.
  */
 
 import { useEffect, useState } from '@lynx-js/react';
+import { ScrollView } from '@lynx-js/lynx-ui';
 
 import {
   DASHBOARD_ROUTE_CATALOG,
@@ -29,6 +30,7 @@ import {
   type DashboardBackend,
   type OverviewProjection,
 } from './dashboard-data.ts';
+import { ActorsRoute } from './ActorsRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -261,7 +263,11 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
         </text>
       </view>
 
-      <scroll-view scroll-orientation="horizontal" style={fdStyles.navScroll}>
+      <ScrollView
+        scrollviewId="dashboard-nav-scroll"
+        scrollOrientation="horizontal"
+        style={fdStyles.navScroll}
+      >
         <view style={fdStyles.navRow}>
           {DASHBOARD_ROUTE_CATALOG.map((entry) => {
             const active = entry.id === activeEntry.id;
@@ -280,15 +286,21 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
             );
           })}
         </view>
-      </scroll-view>
+      </ScrollView>
 
-      <scroll-view scroll-orientation="vertical" style={fdStyles.contentScroll}>
+      <ScrollView
+        scrollviewId="dashboard-content-scroll"
+        scrollOrientation="vertical"
+        style={fdStyles.contentScroll}
+      >
         {activeEntry.id === 'overview' ? (
           <OverviewRoute backend={backend} />
+        ) : activeEntry.id === 'actors' ? (
+          <ActorsRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}
-      </scroll-view>
+      </ScrollView>
     </view>
   );
 }

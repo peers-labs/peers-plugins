@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { DASHBOARD_ROUTE_CATALOG } from './route-catalog.ts';
 import {
   asCount,
+  projectActorDetailPage,
+  projectActorDetailRows,
   projectActorRows,
   projectAuditLogRows,
   projectOverview,
@@ -56,6 +58,10 @@ test('route catalog registers exactly the 15 web routes with unique ids', () => 
   assert.ok(overview);
   assert.equal(overview?.migrationStatus, 'data-wired');
   assert.deepEqual(overview?.primaryApiModules, ['api/overview.ts']);
+
+  const actors = DASHBOARD_ROUTE_CATALOG.find((entry) => entry.id === 'actors');
+  assert.ok(actors);
+  assert.equal(actors?.migrationStatus, 'data-wired');
 });
 
 test('asCount coerces numeric strings and fails safe on malformed values', () => {
@@ -198,4 +204,89 @@ test('projectAuditLogRows normalizes ids and drops malformed entries', () => {
   assert.equal(logs[0].resource, 'pt_2');
   assert.equal(logs[1].id, '');
   assert.equal(logs[1].action, 'login');
+});
+
+test('projectActorDetailRows maps ActorDetail fields and coerces string counters', () => {
+  assert.deepEqual(projectActorDetailRows([]), []);
+  assert.deepEqual(projectActorDetailRows(undefined), []);
+  assert.deepEqual(projectActorDetailRows({ items: null }), []);
+  assert.deepEqual(projectActorDetailRows('nope'), []);
+
+  const rows = projectActorDetailRows([
+    {
+      ptid: 'pt_10',
+      preferred_username: 'dave',
+      name: 'Dave',
+      email: 'dave@example.com',
+      summary: 'federation builder',
+      avatar_url: 'https://example.com/d.png',
+      status: 'active',
+      created_at: '2026-11-01T00:00:00Z',
+      last_login_at: '2026-12-19T03:04:05Z',
+      post_count: '128',
+      follower_count: 42,
+      following_count: '7',
+      session_count: '3',
+    },
+    {
+      ptid: 'pt_11',
+      preferred_username: 'erin',
+      status: 'suspended',
+      post_count: 'bad',
+      follower_count: null,
+    },
+    null,
+    42,
+  ]);
+
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0], {
+    ptid: 'pt_10',
+    username: 'dave',
+    name: 'Dave',
+    displayName: 'Dave',
+    email: 'dave@example.com',
+    summary: 'federation builder',
+    avatarUrl: 'https://example.com/d.png',
+    status: 'active',
+    createdAt: '2026-11-01T00:00:00Z',
+    lastLoginAt: '2026-12-19T03:04:05Z',
+    postCount: 128,
+    followerCount: 42,
+    followingCount: 7,
+    sessionCount: 3,
+  });
+  assert.equal(rows[1].displayName, 'erin');
+  assert.equal(rows[1].status, 'suspended');
+  assert.equal(rows[1].lastLoginAt, '');
+  assert.equal(rows[1].postCount, 0);
+  assert.equal(rows[1].followerCount, 0);
+  assert.equal(rows[1].followingCount, 0);
+  assert.equal(rows[1].sessionCount, 0);
+
+  const enveloped = projectActorDetailRows({
+    items: [{ ptid: 'pt_12', preferred_username: 'frank', follower_count: '9' }],
+  });
+  assert.equal(enveloped.length, 1);
+  assert.equal(enveloped[0].followerCount, 9);
+});
+
+test('projectActorDetailPage reads total/page/items and defaults a bad page to 1', () => {
+  const page = projectActorDetailPage({
+    total: '57',
+    page: '3',
+    items: [{ ptid: 'pt_1', preferred_username: 'alice' }],
+  });
+  assert.equal(page.total, 57);
+  assert.equal(page.page, 3);
+  assert.equal(page.items.length, 1);
+  assert.equal(page.items[0].username, 'alice');
+
+  const empty = projectActorDetailPage(undefined);
+  assert.deepEqual(empty, { total: 0, page: 1, items: [] });
+
+  const malformedPage = projectActorDetailPage({ total: -5, page: 0, items: 'x' });
+  assert.equal(malformedPage.total, 0);
+  assert.equal(malformedPage.page, 1);
+  assert.deepEqual(malformedPage.items, []);
 });

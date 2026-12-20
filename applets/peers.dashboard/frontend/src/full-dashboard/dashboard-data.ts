@@ -12,10 +12,17 @@
  * `NaN` or rendering `undefined`.
  */
 
+export interface ActorListQuery {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+}
+
 export interface DashboardBackend {
   getOverviewStats(): Promise<unknown>;
   getRecentActors(limit?: number): Promise<unknown>;
   getRecentAuditLogs(limit?: number): Promise<unknown>;
+  listActors(query: ActorListQuery): Promise<unknown>;
 }
 
 export interface OverviewProjection {
@@ -46,6 +53,36 @@ export interface ActorRowProjection {
   summary: string;
   avatarUrl: string;
   createdAt: string;
+}
+
+/**
+ * Row projection for the paginated Actors route, mirroring the Station
+ * `domain.ActorDetail` DTO. All counters are coerced through {@link asCount}
+ * so string-encoded int64 values and malformed payloads never reach the UI as
+ * `NaN`.
+ */
+export interface ActorDetailProjection {
+  ptid: string;
+  username: string;
+  name: string;
+  displayName: string;
+  email: string;
+  summary: string;
+  avatarUrl: string;
+  status: string;
+  createdAt: string;
+  lastLoginAt: string;
+  postCount: number;
+  followerCount: number;
+  followingCount: number;
+  sessionCount: number;
+}
+
+/** Projection of the Station `ActorListResult` envelope data. */
+export interface ActorDetailPageProjection {
+  total: number;
+  page: number;
+  items: ActorDetailProjection[];
 }
 
 export interface AuditLogRowProjection {
@@ -150,6 +187,54 @@ export function projectActorRows(input: unknown): ActorRowProjection[] {
     });
 }
 
+/**
+ * Project paginated Actors-route rows from `ActorDetail[]` or an
+ * `{ items: [...] }` envelope. Non-object entries are skipped; missing text
+ * fields become empty strings and missing/string counters become safe
+ * numbers.
+ */
+export function projectActorDetailRows(input: unknown): ActorDetailProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => {
+      const ptid = asString(entry.ptid);
+      const username = asString(entry.preferred_username);
+      const name = asString(entry.name);
+      return {
+        ptid,
+        username,
+        name,
+        displayName: name || username || ptid,
+        email: asString(entry.email),
+        summary: asString(entry.summary),
+        avatarUrl: asString(entry.avatar_url),
+        status: asString(entry.status),
+        createdAt: asString(entry.created_at),
+        lastLoginAt: asString(entry.last_login_at),
+        postCount: asCount(entry.post_count),
+        followerCount: asCount(entry.follower_count),
+        followingCount: asCount(entry.following_count),
+        sessionCount: asCount(entry.session_count),
+      };
+    });
+}
+
+/**
+ * Project the `data` object of `GET /extensibility/dashboard/actors`
+ * (`{ total, page, items }`). A missing or malformed page becomes `1` so the
+ * pager never divides by zero.
+ */
+export function projectActorDetailPage(input: unknown): ActorDetailPageProjection {
+  const root = asRecord(input) ?? {};
+  const page = asCount(root.page);
+  return {
+    total: asCount(root.total),
+    page: page > 0 ? page : 1,
+    items: projectActorDetailRows(root.items),
+  };
+}
+
 /** Project recent audit-log payloads into compact rows. */
 export function projectAuditLogRows(input: unknown): AuditLogRowProjection[] {
   return readItemArray(input)
@@ -191,6 +276,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getRecentActors: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getRecentAuditLogs: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listActors: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
 };
 

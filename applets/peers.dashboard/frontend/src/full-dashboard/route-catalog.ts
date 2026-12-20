@@ -47,8 +47,8 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     sourcePage: 'pages/ActorsPage.tsx',
     primaryApiModules: ['api/actors.ts'],
     complexity: 'table',
-    lynxUiComponentsNeeded: ['list', 'input', 'button', 'dialog', 'status-badge'],
-    migrationStatus: 'shell',
+    lynxUiComponentsNeeded: ['scroll-view', 'input', 'button', 'view', 'text'],
+    migrationStatus: 'data-wired',
   },
   {
     id: 'sessions',

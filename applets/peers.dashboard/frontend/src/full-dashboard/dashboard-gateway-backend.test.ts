@@ -3,7 +3,9 @@ import { test } from 'node:test';
 
 import type { GatewayTransport } from '../dashboard-gateway.ts';
 import {
+  buildActorsPath,
   createGatewayDashboardBackend,
+  PATH_DASHBOARD_ACTORS,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
 } from './dashboard-gateway-backend.ts';
@@ -46,4 +48,48 @@ test('gateway dashboard backend rejects denied envelopes', async () => {
   })));
 
   await assert.rejects(() => backend.getOverviewStats(), /admin required/);
+});
+
+test('buildActorsPath applies defaults, clamps paging and encodes search', () => {
+  assert.equal(buildActorsPath({}), `${PATH_DASHBOARD_ACTORS}?page=1&page_size=20`);
+  assert.equal(
+    buildActorsPath({ page: 0, pageSize: -5, search: '   ' }),
+    `${PATH_DASHBOARD_ACTORS}?page=1&page_size=20`,
+  );
+  assert.equal(
+    buildActorsPath({ page: 3, pageSize: 999, search: 'ali ce&co' }),
+    `${PATH_DASHBOARD_ACTORS}?page=3&page_size=100&search=ali%20ce%26co`,
+  );
+});
+
+test('gateway dashboard backend listActors unwraps envelope data with query', async () => {
+  const requestedPaths: string[] = [];
+  const pageData = {
+    total: 1,
+    page: 2,
+    items: [{ ptid: 'pt_1', preferred_username: 'alice', post_count: '4' }],
+  };
+  const backend = createGatewayDashboardBackend(transportWith((path) => {
+    requestedPaths.push(path);
+    if (path.startsWith(PATH_DASHBOARD_ACTORS)) {
+      return { status: 200, body: { allowed: true, data: pageData } };
+    }
+    return { status: 200, body: { allowed: true, data: {} } };
+  }));
+
+  const data = await backend.listActors({ page: 2, pageSize: 20, search: 'alice' });
+  assert.deepEqual(data, pageData);
+  assert.equal(
+    requestedPaths[0],
+    `${PATH_DASHBOARD_ACTORS}?page=2&page_size=20&search=alice`,
+  );
+});
+
+test('gateway dashboard backend listActors rejects denied envelopes', async () => {
+  const backend = createGatewayDashboardBackend(transportWith(() => ({
+    status: 403,
+    body: { allowed: false, code: 'role_forbidden', reason: 'admin required' },
+  })));
+
+  await assert.rejects(() => backend.listActors({ page: 1 }), /admin required/);
 });
