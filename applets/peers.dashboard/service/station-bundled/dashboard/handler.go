@@ -1593,11 +1593,11 @@ func (h *dashboardHandler) handleOSSListBucketObjects(ctx context.Context, _ *do
 // Returns the admin detail for a single file, including soft-
 // deleted rows so the operator can inspect the lifecycle history
 // before acting.
-func (h *dashboardHandler) handleOSSGetObject(ctx context.Context, _ *domain.EmptyRequest) (*domain.OSSObjectAdminDetail, error) {
+func (h *dashboardHandler) handleOSSGetObject(ctx context.Context, req *domain.OSSObjectPathRequest) (*domain.OSSObjectAdminDetail, error) {
 	if h.sub.ossSvc == nil {
 		return nil, serviceUnavailable("oss service unavailable")
 	}
-	id := pathParam(ctx, "id")
+	id := strings.TrimSpace(req.ID)
 	if id == "" {
 		return nil, server.BadRequest("object id is required")
 	}
@@ -1630,12 +1630,12 @@ func (h *dashboardHandler) handleOSSAdminPatchObject(ctx context.Context, req *d
 	if h.sub.ossSvc == nil {
 		return nil, serviceUnavailable("oss service unavailable")
 	}
-	id := pathParam(ctx, "id")
-	if id == "" {
-		return nil, server.BadRequest("object id is required")
-	}
 	if req == nil {
 		return nil, server.BadRequest("request body is required")
+	}
+	id := strings.TrimSpace(req.ID)
+	if id == "" {
+		return nil, server.BadRequest("object id is required")
 	}
 	claims := getClaims(ctx)
 
@@ -1678,11 +1678,11 @@ func (h *dashboardHandler) handleOSSAdminPatchObject(ctx context.Context, req *d
 // own ground-truth reconciliation. Doing the debit synchronously
 // from the dashboard would risk drift between this path and the
 // OSS subserver's owner-scoped DeleteFile.
-func (h *dashboardHandler) handleOSSAdminDeleteObject(ctx context.Context, _ *domain.EmptyRequest) (*domain.OSSObjectAdminDetail, error) {
+func (h *dashboardHandler) handleOSSAdminDeleteObject(ctx context.Context, req *domain.OSSObjectPathRequest) (*domain.OSSObjectAdminDetail, error) {
 	if h.sub.ossSvc == nil {
 		return nil, serviceUnavailable("oss service unavailable")
 	}
-	id := pathParam(ctx, "id")
+	id := strings.TrimSpace(req.ID)
 	if id == "" {
 		return nil, server.BadRequest("object id is required")
 	}

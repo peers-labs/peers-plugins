@@ -1531,6 +1531,14 @@
       "reason": "Live fedlab-a legacy GET /dashboard/api/nodes returned 500 because touch_peer was absent while touch_peer_address existed.",
       "parity": "verify-source-parity.mjs reports 43/43 files matching after sync",
       "tests": "go test ./subserver/dashboard/... ./subserver/extensibility/gateway/... -count=1 passed"
+    },
+    {
+      "date": "2026-12-20",
+      "sourceCommit": "35e967ed5b95a0d747f4bf95e700d31f82f63d89",
+      "change": "Add OSSObjectPathRequest and bind GET/PATCH/DELETE /oss/objects/:id through typed request fields instead of EmptyRequest/pathParam; fixes live 400 Invalid request format on object detail.",
+      "reason": "Real read-only probe against fedlab-a returned 400 for GET /dashboard/api/oss/objects/:id because the TypedHandler rejected the unknown :id path field while decoding into EmptyRequest.",
+      "parity": "verify-source-parity.mjs reports 43/43 files matching after sync",
+      "tests": "go test ./subserver/dashboard/... ./subserver/extensibility/gateway/... -count=1 passed"
     }
   ],
   "nextSlices": [
