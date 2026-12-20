@@ -114,16 +114,47 @@ if (args.has('--with-web-build')) {
   check('migrated React Web production build', webBuild.status === 0);
 }
 
+const stationGoModuleRoot = socialRoot ? path.join(socialRoot, 'apps', 'station', 'app') : '';
+
 if (args.has('--with-source-go-test')) {
-  const goModuleRoot = socialRoot ? path.join(socialRoot, 'apps', 'station', 'app') : '';
-  if (!goModuleRoot || !existsSync(path.join(goModuleRoot, 'go.mod'))) {
+  if (!stationGoModuleRoot || !existsSync(path.join(stationGoModuleRoot, 'go.mod'))) {
     check('source Station dashboard Go tests', false, 'Set PEERS_SOCIAL_ROOT to peers-social worktree');
   } else {
     const goTest = spawnSync('go', ['test', './subserver/dashboard/...'], {
-      cwd: goModuleRoot,
+      cwd: stationGoModuleRoot,
       stdio: 'inherit',
     });
     check('source Station dashboard Go tests', goTest.status === 0);
+  }
+}
+
+if (args.has('--with-station-embed')) {
+  const stationDashboardRoot = stationGoModuleRoot
+    ? path.join(stationGoModuleRoot, 'subserver', 'dashboard')
+    : '';
+  const stationWebRoot = path.join(stationDashboardRoot, 'web');
+  const stationWebDist = path.join(stationWebRoot, 'dist');
+  if (!stationGoModuleRoot || !existsSync(path.join(stationGoModuleRoot, 'go.mod'))
+    || !existsSync(path.join(stationDashboardRoot, 'embed.go'))) {
+    check('plugin web artifact embeds in Station Dashboard Go package', false, 'Set PEERS_SOCIAL_ROOT to peers-social worktree');
+  } else {
+    const embeddedBuild = spawnSync('pnpm', ['build'], {
+      cwd: path.join(pluginRoot, 'web'),
+      stdio: 'inherit',
+      env: { ...process.env, PEERS_DASHBOARD_WEB_BASE: '/dashboard/' },
+    });
+    check('Station-base plugin web production build', embeddedBuild.status === 0, 'base=/dashboard/ for go:embed serving');
+    if (embeddedBuild.status === 0) {
+      rmSync(stationWebDist, { recursive: true, force: true });
+      cpSync(path.join(pluginRoot, 'web', 'dist'), stationWebDist, { recursive: true });
+      const embedTest = spawnSync('go', ['test', '-count=1', './subserver/dashboard'], {
+        cwd: stationGoModuleRoot,
+        stdio: 'inherit',
+      });
+      check('plugin web artifact embeds in Station Dashboard Go package', embedTest.status === 0, 'go:embed web/dist compiled by authoritative Station module');
+    } else {
+      check('plugin web artifact embeds in Station Dashboard Go package', false, 'Skipped because Station-base web build failed');
+    }
   }
 }
 

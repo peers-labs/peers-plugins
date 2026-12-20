@@ -37,6 +37,7 @@ node applets/peers.dashboard/scripts/verify-migration.mjs \
   --with-source-go-test \
   --with-conformance \
   --with-install-journey \
+  --with-station-embed \
   --with-desktop-runtime
 ```
 
@@ -45,6 +46,7 @@ The evidence classes are intentionally separate:
 - The Lynx model/gateway tests and package contract tests run without external services.
 - `--with-web-build` proves the migrated React source compiles and bundles.
 - `--with-source-go-test` runs the authoritative Station Go tests in peers-social.
+- `--with-station-embed` rebuilds the React artifact with `/dashboard/` base, materialises it into the Station embed directory, and force-runs the Dashboard Go package test.
 - `--with-conformance` runs the cross-repository plugin manifest conformance kit.
 - `--with-install-journey` runs the real Desktop Rust install kernel against this working tree in an isolated install root.
 - `--with-desktop-runtime` mounts the Lynx bundle in a controlled Desktop Web runtime with a mock bridge. It does not prove authenticated Station data access.

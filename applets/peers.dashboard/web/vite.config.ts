@@ -5,9 +5,11 @@ import { fileURLToPath, URL } from 'node:url'
 // The migrated Dashboard web console builds as a plugin-owned static surface.
 // The source-repo UI authority Vite plugin remains a peers-social development
 // gate and is intentionally not imported from this independent plugin tree.
+const stationBase = process.env.PEERS_DASHBOARD_WEB_BASE ?? './';
+
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  base: stationBase,
   resolve: {
     alias: [
       // The migrated tree is built outside the peers-social pnpm workspace.
