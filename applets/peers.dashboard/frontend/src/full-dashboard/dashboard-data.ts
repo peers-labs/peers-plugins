@@ -23,6 +23,7 @@ export interface DashboardBackend {
   getRecentActors(limit?: number): Promise<unknown>;
   getRecentAuditLogs(limit?: number): Promise<unknown>;
   listActors(query: ActorListQuery): Promise<unknown>;
+  getNodesOverview(): Promise<unknown>;
 }
 
 export interface OverviewProjection {
@@ -91,6 +92,36 @@ export interface AuditLogRowProjection {
   action: string;
   resource: string;
   createdAt: string;
+}
+
+export interface NodeAddressProjection {
+  type: string;
+  address: string;
+}
+
+export interface PersistedPeerProjection {
+  id: number;
+  peerId: string;
+  name: string;
+  version: string;
+  addresses: NodeAddressProjection[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NodeRegistrationProjection {
+  id: string;
+  name: string;
+  type: string;
+  namespaces: string[];
+  addresses: string[];
+  ttlSeconds: number;
+  metadata: Array<{ key: string; value: string }>;
+}
+
+export interface NodesOverviewProjection {
+  persisted: PersistedPeerProjection[];
+  registrations: NodeRegistrationProjection[];
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -249,6 +280,74 @@ export function projectAuditLogRows(input: unknown): AuditLogRowProjection[] {
     }));
 }
 
+function asStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => asString(item)).filter((item) => item.length > 0);
+}
+
+function projectNodeAddresses(input: unknown): NodeAddressProjection[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      type: asString(entry.type),
+      address: asString(entry.addr ?? entry.address),
+    }))
+    .filter((entry) => entry.address.length > 0);
+}
+
+function projectPersistedPeers(input: unknown): PersistedPeerProjection[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      id: asCount(entry.id),
+      peerId: asString(entry.peer_id ?? entry.peerId),
+      name: asString(entry.name),
+      version: asString(entry.version),
+      addresses: projectNodeAddresses(entry.addresses),
+      createdAt: asString(entry.created_at ?? entry.createdAt),
+      updatedAt: asString(entry.updated_at ?? entry.updatedAt),
+    }))
+    .filter((peer) => peer.peerId.length > 0 || peer.name.length > 0 || peer.id > 0);
+}
+
+function projectNodeMetadata(input: unknown): Array<{ key: string; value: string }> {
+  const metadata = asRecord(input);
+  if (!metadata) return [];
+  return Object.entries(metadata)
+    .map(([key, value]) => ({ key, value: asString(value) }))
+    .filter((entry) => entry.value.length > 0);
+}
+
+function projectNodeRegistrations(input: unknown): NodeRegistrationProjection[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      id: asString(entry.id),
+      name: asString(entry.name),
+      type: asString(entry.type),
+      namespaces: asStringArray(entry.namespaces),
+      addresses: asStringArray(entry.addresses),
+      ttlSeconds: asCount(entry.ttl_seconds ?? entry.ttlSeconds),
+      metadata: projectNodeMetadata(entry.metadata),
+    }))
+    .filter((registration) => registration.id.length > 0 || registration.name.length > 0);
+}
+
+/** Project the Station `NodesOverview` DTO into safe Lynx view rows. */
+export function projectNodesOverview(input: unknown): NodesOverviewProjection {
+  const root = asRecord(input) ?? {};
+  return {
+    persisted: projectPersistedPeers(root.persisted),
+    registrations: projectNodeRegistrations(root.registrations),
+  };
+}
+
 /**
  * Error used when no Station/host bridge is available for the dashboard-api
  * surface. The shipped applet manifest only allowlists the D15 extensibility
@@ -278,6 +377,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getRecentAuditLogs: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   listActors: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getNodesOverview: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
 };
 

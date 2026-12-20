@@ -6,6 +6,7 @@ import {
   buildActorsPath,
   createGatewayDashboardBackend,
   PATH_DASHBOARD_ACTORS,
+  PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
 } from './dashboard-gateway-backend.ts';
@@ -92,4 +93,19 @@ test('gateway dashboard backend listActors rejects denied envelopes', async () =
   })));
 
   await assert.rejects(() => backend.listActors({ page: 1 }), /admin required/);
+});
+
+test('gateway dashboard backend getNodesOverview unwraps data envelope', async () => {
+  const nodes = { persisted: [{ peer_id: 'peer_a' }], registrations: [] };
+  const requestedPaths: string[] = [];
+  const backend = createGatewayDashboardBackend(transportWith((path) => {
+    requestedPaths.push(path);
+    if (path === PATH_DASHBOARD_NODES) {
+      return { status: 200, body: { allowed: true, data: nodes } };
+    }
+    return { status: 200, body: { allowed: true, data: {} } };
+  }));
+
+  assert.deepEqual(await backend.getNodesOverview(), nodes);
+  assert.deepEqual(requestedPaths, [PATH_DASHBOARD_NODES]);
 });

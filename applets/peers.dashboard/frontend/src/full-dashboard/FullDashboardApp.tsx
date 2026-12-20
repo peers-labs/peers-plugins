@@ -31,6 +31,7 @@ import {
   type OverviewProjection,
 } from './dashboard-data.ts';
 import { ActorsRoute } from './ActorsRoute.tsx';
+import { NodesRoute } from './NodesRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -259,7 +260,7 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
       <view style={fdStyles.topBar}>
         <text style={fdStyles.brandTitle}>Next-generation Dashboard</text>
         <text style={fdStyles.brandSubtitle}>
-          {'ReactLynx rewrite · slice 1 · Station-hosted dashboard API'}
+          {'ReactLynx rewrite · Station gateway read model'}
         </text>
       </view>
 
@@ -297,6 +298,8 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
           <OverviewRoute backend={backend} />
         ) : activeEntry.id === 'actors' ? (
           <ActorsRoute backend={backend} />
+        ) : activeEntry.id === 'nodes' ? (
+          <NodesRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}

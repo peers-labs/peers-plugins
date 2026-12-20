@@ -434,4 +434,16 @@ export const fdStyles = {
     flexDirection: 'column',
     gap: '10px',
   } as const,
+  nodeAddressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: '8px',
+    flexWrap: 'wrap',
+  } as const,
+  nodeChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: '6px',
+    flexWrap: 'wrap',
+  } as const,
 };

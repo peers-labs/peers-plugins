@@ -12,6 +12,7 @@ export const PATH_DASHBOARD_RECENT_ACTORS =
 export const PATH_DASHBOARD_RECENT_AUDIT_LOGS =
   '/api/v1/extensibility/dashboard/overview/recent-audit-logs';
 export const PATH_DASHBOARD_ACTORS = '/api/v1/extensibility/dashboard/actors';
+export const PATH_DASHBOARD_NODES = '/api/v1/extensibility/dashboard/nodes';
 
 interface DashboardEnvelope {
   allowed?: boolean;
@@ -102,6 +103,10 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     },
     async listActors(query) {
       const envelope = await getDashboardEnvelope(transport, buildActorsPath(query));
+      return envelope.data ?? {};
+    },
+    async getNodesOverview() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_NODES);
       return envelope.data ?? {};
     },
   };

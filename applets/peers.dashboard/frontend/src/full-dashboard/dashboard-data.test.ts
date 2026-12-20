@@ -8,6 +8,7 @@ import {
   projectActorDetailRows,
   projectActorRows,
   projectAuditLogRows,
+  projectNodesOverview,
   projectOverview,
 } from './dashboard-data.ts';
 
@@ -62,6 +63,10 @@ test('route catalog registers exactly the 15 web routes with unique ids', () => 
   const actors = DASHBOARD_ROUTE_CATALOG.find((entry) => entry.id === 'actors');
   assert.ok(actors);
   assert.equal(actors?.migrationStatus, 'data-wired');
+
+  const nodes = DASHBOARD_ROUTE_CATALOG.find((entry) => entry.id === 'nodes');
+  assert.ok(nodes);
+  assert.equal(nodes?.migrationStatus, 'data-wired');
 });
 
 test('asCount coerces numeric strings and fails safe on malformed values', () => {
@@ -289,4 +294,74 @@ test('projectActorDetailPage reads total/page/items and defaults a bad page to 1
   assert.equal(malformedPage.total, 0);
   assert.equal(malformedPage.page, 1);
   assert.deepEqual(malformedPage.items, []);
+});
+
+test('projectNodesOverview normalizes persisted peers and registry registrations', () => {
+  assert.deepEqual(projectNodesOverview(undefined), { persisted: [], registrations: [] });
+  assert.deepEqual(projectNodesOverview(null), { persisted: [], registrations: [] });
+  assert.deepEqual(projectNodesOverview('bad'), { persisted: [], registrations: [] });
+
+  const overview = projectNodesOverview({
+    persisted: [
+      {
+        id: '7',
+        peer_id: 'peer_a',
+        name: 'Node A',
+        version: '1.2.3',
+        addresses: [
+          { type: 'http', addr: '/ip4/127.0.0.1/tcp/18280' },
+          { type: 'stun', addr: 'stun:example:3478' },
+          { type: 'bad' },
+        ],
+        created_at: 't0',
+        updated_at: 't1',
+      },
+      { id: 8, name: 'No peer id' },
+      { addresses: [] },
+      null,
+    ],
+    registrations: [
+      {
+        id: 'reg_1',
+        name: 'dashboard',
+        type: 'component',
+        namespaces: ['station', 7, '', null],
+        addresses: ['/tcp/1', 42, ''],
+        ttl_seconds: '30',
+        metadata: { region: 'corp', empty: '' },
+      },
+      { name: 'Nameless registration' },
+      { namespaces: ['drop-without-id'] },
+      null,
+    ],
+  });
+
+  assert.equal(overview.persisted.length, 2);
+  assert.deepEqual(overview.persisted[0], {
+    id: 7,
+    peerId: 'peer_a',
+    name: 'Node A',
+    version: '1.2.3',
+    addresses: [
+      { type: 'http', address: '/ip4/127.0.0.1/tcp/18280' },
+      { type: 'stun', address: 'stun:example:3478' },
+    ],
+    createdAt: 't0',
+    updatedAt: 't1',
+  });
+  assert.equal(overview.persisted[1].id, 8);
+  assert.equal(overview.persisted[1].peerId, '');
+
+  assert.equal(overview.registrations.length, 2);
+  assert.deepEqual(overview.registrations[0], {
+    id: 'reg_1',
+    name: 'dashboard',
+    type: 'component',
+    namespaces: ['station', '7'],
+    addresses: ['/tcp/1', '42'],
+    ttlSeconds: 30,
+    metadata: [{ key: 'region', value: 'corp' }],
+  });
+  assert.equal(overview.registrations[1].name, 'Nameless registration');
+  assert.equal(overview.registrations[1].id, '');
 });
