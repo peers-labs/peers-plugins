@@ -138,23 +138,45 @@ if (args.has('--with-station-embed')) {
     || !existsSync(path.join(stationDashboardRoot, 'embed.go'))) {
     check('plugin web artifact embeds in Station Dashboard Go package', false, 'Set PEERS_SOCIAL_ROOT to peers-social worktree');
   } else {
-    const embeddedBuild = spawnSync('pnpm', ['build'], {
-      cwd: path.join(pluginRoot, 'web'),
-      stdio: 'inherit',
-      env: { ...process.env, PEERS_DASHBOARD_WEB_BASE: '/dashboard/' },
-    });
-    check('Station-base plugin web production build', embeddedBuild.status === 0, 'base=/dashboard/ for go:embed serving');
-    if (embeddedBuild.status === 0) {
-      rmSync(stationWebDist, { recursive: true, force: true });
-      cpSync(path.join(pluginRoot, 'web', 'dist'), stationWebDist, { recursive: true });
-      const embedTest = spawnSync('go', ['test', '-count=1', './subserver/dashboard'], {
-        cwd: stationGoModuleRoot,
-        stdio: 'inherit',
-      });
-      check('plugin web artifact embeds in Station Dashboard Go package', embedTest.status === 0, 'go:embed web/dist compiled by authoritative Station module');
-    } else {
-      check('plugin web artifact embeds in Station Dashboard Go package', false, 'Skipped because Station-base web build failed');
+    const backupRoot = mkdtempSync(path.join(os.tmpdir(), 'peers-dashboard-station-dist-'));
+    const backupDist = path.join(backupRoot, 'dist');
+    const hadTrackedDist = existsSync(stationWebDist);
+    if (hadTrackedDist) {
+      cpSync(stationWebDist, backupDist, { recursive: true });
     }
+    let buildPassed = false;
+    let embedPassed = false;
+    try {
+      const embeddedBuild = spawnSync('pnpm', ['build'], {
+        cwd: path.join(pluginRoot, 'web'),
+        stdio: 'inherit',
+        env: { ...process.env, PEERS_DASHBOARD_WEB_BASE: '/dashboard/' },
+      });
+      buildPassed = embeddedBuild.status === 0;
+      if (buildPassed) {
+        rmSync(stationWebDist, { recursive: true, force: true });
+        cpSync(path.join(pluginRoot, 'web', 'dist'), stationWebDist, { recursive: true });
+        const embedTest = spawnSync('go', ['test', '-count=1', './subserver/dashboard'], {
+          cwd: stationGoModuleRoot,
+          stdio: 'inherit',
+        });
+        embedPassed = embedTest.status === 0;
+      }
+    } finally {
+      rmSync(stationWebDist, { recursive: true, force: true });
+      if (hadTrackedDist) {
+        cpSync(backupDist, stationWebDist, { recursive: true });
+      }
+      rmSync(backupRoot, { recursive: true, force: true });
+    }
+    check('Station-base plugin web production build', buildPassed, 'base=/dashboard/ for go:embed serving');
+    check(
+      'plugin web artifact embeds in Station Dashboard Go package',
+      buildPassed && embedPassed,
+      buildPassed
+        ? 'go:embed web/dist compiled by authoritative Station module; tracked dist restored'
+        : 'Skipped because Station-base web build failed',
+    );
   }
 }
 
