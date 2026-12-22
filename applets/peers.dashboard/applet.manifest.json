@@ -102,6 +102,9 @@
         "/api/v1/extensibility/dashboard/federation/leave",
         "/api/v1/extensibility/dashboard/federation/delete",
         "/api/v1/extensibility/dashboard/ai/providers",
+        "/api/v1/extensibility/dashboard/oss/buckets",
+        "/api/v1/extensibility/dashboard/oss/usage",
+        "/api/v1/extensibility/dashboard/oss/audit",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -134,8 +137,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:739625640b8b4dc218736b5f77b27653e75149cfe6d3ad96cd4e416fb8602071",
-      "main.web.bundle": "sha256:4255f55d492bea34ad1bd8cffed0aa9c1cf619e09d5bbb086e056e239437a026"
+      "main.lynx.bundle": "sha256:c98cab540c8172d9781c871217a262462909257a000526ed90d9539a3a39d4fd",
+      "main.web.bundle": "sha256:1dccff1f439c8080ec21d379f7f2bd1f6dccdfdc5e2351eedb9df128388354a2"
     }
   }
 }

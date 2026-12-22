@@ -86,6 +86,9 @@ export interface DashboardBackend {
   leaveFederation(federationId: string): Promise<unknown>;
   deleteFederation(federationId: string): Promise<unknown>;
   listAIProviders(): Promise<unknown>;
+  listOSSBuckets(): Promise<unknown>;
+  getOSSUsage(): Promise<unknown>;
+  listOSSAudit(page?: number, pageSize?: number): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -299,6 +302,37 @@ export interface AIProviderProjection {
   credentialStatus: string;
   modelCount: number;
   models: Array<{ id: string; name: string }>;
+}
+
+/** OSS bucket row for the OSS route. */
+export interface OSSBucketProjection {
+  id: string;
+  name: string;
+  kind: string;
+  visibility: string;
+  quotaBytes: number;
+  usedBytes: number;
+  fileCount: number;
+  ttlDays: number;
+}
+
+/** OSS usage summary. */
+export interface OSSUsageProjection {
+  totalBytes: number;
+  totalFiles: number;
+  bucketCount: number;
+}
+
+/** OSS audit event row. */
+export interface OSSAuditProjection {
+  id: number;
+  ts: string;
+  action: string;
+  fileKey: string;
+  bucketId: string;
+  actorPTID: string;
+  sizeBytes: number;
+  outcome: string;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -799,6 +833,52 @@ export function projectAIProviders(input: unknown): AIProviderProjection[] {
     .filter((row) => row.id.length > 0);
 }
 
+/** Project an OSS bucket list envelope (`items`). */
+export function projectOSSBuckets(input: unknown): OSSBucketProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      id: asString(entry.id),
+      name: asString(entry.name),
+      kind: asString(entry.kind),
+      visibility: asString(entry.default_visibility ?? entry.visibility),
+      quotaBytes: asCount(entry.quota_bytes),
+      usedBytes: asCount(entry.used_bytes),
+      fileCount: asCount(entry.file_count),
+      ttlDays: asCount(entry.ttl_days),
+    }))
+    .filter((row) => row.id.length > 0 || row.name.length > 0);
+}
+
+/** Project the OSS usage `data` object. */
+export function projectOSSUsage(input: unknown): OSSUsageProjection {
+  const root = asRecord(input) ?? {};
+  return {
+    totalBytes: asCount(root.total_bytes),
+    totalFiles: asCount(root.total_files),
+    bucketCount: asCount(root.bucket_count),
+  };
+}
+
+/** Project an OSS audit list envelope (`items`). */
+export function projectOSSAudit(input: unknown): OSSAuditProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      id: asCount(entry.id),
+      ts: asString(entry.ts ?? entry.created_at),
+      action: asString(entry.action),
+      fileKey: asString(entry.file_key),
+      bucketId: asString(entry.bucket_id),
+      actorPTID: asString(entry.actor_ptid),
+      sizeBytes: asCount(entry.size_bytes),
+      outcome: asString(entry.outcome),
+    }))
+    .filter((row) => row.action.length > 0 || row.fileKey.length > 0);
+}
+
 /** Project global active-session payloads into compact Lynx rows. */
 export function projectSessionRows(input: unknown): SessionRowProjection[] {
   return readItemArray(input)
@@ -1031,6 +1111,12 @@ export const unavailableDashboardBackend: DashboardBackend = {
   deleteFederation: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   listAIProviders: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listOSSBuckets: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getOSSUsage: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listOSSAudit: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

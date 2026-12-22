@@ -72,6 +72,12 @@ export const PATH_DASHBOARD_FEDERATION_DELETE =
   '/api/v1/extensibility/dashboard/federation/delete';
 export const PATH_DASHBOARD_AI_PROVIDERS =
   '/api/v1/extensibility/dashboard/ai/providers';
+export const PATH_DASHBOARD_OSS_BUCKETS =
+  '/api/v1/extensibility/dashboard/oss/buckets';
+export const PATH_DASHBOARD_OSS_USAGE =
+  '/api/v1/extensibility/dashboard/oss/usage';
+export const PATH_DASHBOARD_OSS_AUDIT =
+  '/api/v1/extensibility/dashboard/oss/audit';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -353,6 +359,21 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     },
     async listAIProviders() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_AI_PROVIDERS);
+      return envelope.items ?? [];
+    },
+    async listOSSBuckets() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_OSS_BUCKETS);
+      return envelope.items ?? [];
+    },
+    async getOSSUsage() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_OSS_USAGE);
+      return envelope.data ?? {};
+    },
+    async listOSSAudit(page = 1, pageSize = 20) {
+      const envelope = await getDashboardEnvelope(
+        transport,
+        `${PATH_DASHBOARD_OSS_AUDIT}?page=${page}&page_size=${pageSize}`,
+      );
       return envelope.items ?? [];
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {

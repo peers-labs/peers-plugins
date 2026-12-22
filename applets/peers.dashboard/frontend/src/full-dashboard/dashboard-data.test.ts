@@ -21,6 +21,9 @@ import {
   projectFederations,
   projectMemberStations,
   projectAIProviders,
+  projectOSSBuckets,
+  projectOSSUsage,
+  projectOSSAudit,
   splitListField,
 } from './dashboard-data.ts';
 
@@ -606,4 +609,29 @@ test('projectAIProviders maps models and credential status', () => {
   assert.equal(providers[0].modelCount, 2);
   assert.equal(providers[0].models[1].id, 'legacy-model');
   assert.equal(projectAIProviders({}).length, 0);
+});
+
+test('projectOSSBuckets maps storage fields', () => {
+  const buckets = projectOSSBuckets({
+    items: [
+      { id: 'b1', name: 'assets', kind: 'user', default_visibility: 'private', used_bytes: 1024, file_count: 4, ttl_days: 30 },
+      { name: 'no-id' },
+    ],
+  });
+  assert.equal(buckets.length, 2);
+  assert.equal(buckets[0].id, 'b1');
+  assert.equal(buckets[0].visibility, 'private');
+  assert.equal(buckets[0].usedBytes, 1024);
+});
+
+test('projectOSSUsage and projectOSSAudit', () => {
+  assert.deepEqual(projectOSSUsage({ total_bytes: 9, total_files: 2, bucket_count: 1 }), {
+    totalBytes: 9, totalFiles: 2, bucketCount: 1,
+  });
+  const audit = projectOSSAudit({
+    items: [{ id: 1, action: 'upload', file_key: 'a.png', outcome: 'ok', size_bytes: 5 }],
+  });
+  assert.equal(audit.length, 1);
+  assert.equal(audit[0].fileKey, 'a.png');
+  assert.equal(projectOSSAudit({ items: [{ id: 2 }] }).length, 0);
 });

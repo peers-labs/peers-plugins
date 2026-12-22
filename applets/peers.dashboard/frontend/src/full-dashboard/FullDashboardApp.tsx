@@ -44,6 +44,7 @@ import { AccessGatesRoute } from './AccessGatesRoute.tsx';
 import { SecurityRoute } from './SecurityRoute.tsx';
 import { FederationRoute } from './FederationRoute.tsx';
 import { AIRoute } from './AIRoute.tsx';
+import { OSSRoute } from './OSSRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -334,6 +335,8 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
           <FederationRoute backend={backend} />
         ) : activeEntry.id === 'ai' ? (
           <AIRoute backend={backend} />
+        ) : activeEntry.id === 'oss' ? (
+          <OSSRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}
