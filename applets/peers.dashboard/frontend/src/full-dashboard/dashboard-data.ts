@@ -95,6 +95,8 @@ export interface DashboardBackend {
   setAIProviderPolicy(request: AIProviderPolicyRequest): Promise<unknown>;
   setAIProviderAccess(request: AIProviderAccessRequest): Promise<unknown>;
   listOSSBuckets(): Promise<unknown>;
+  createOSSBucket(request: OSSBucketCreateRequest): Promise<unknown>;
+  deleteOSSBucket(id: string, force?: boolean): Promise<unknown>;
   getOSSUsage(): Promise<unknown>;
   listOSSAudit(page?: number, pageSize?: number): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
@@ -384,6 +386,35 @@ export interface OSSBucketProjection {
   usedBytes: number;
   fileCount: number;
   ttlDays: number;
+}
+
+/**
+ * Allowed bucket default visibility values, mirrored from the Station OSS
+ * service whitelist (`public` / `chat` / `private`). The server defaults an
+ * omitted value to `private` and rejects anything else.
+ */
+export type OSSBucketVisibility = 'public' | 'chat' | 'private';
+
+export const OSS_BUCKET_VISIBILITY_OPTIONS: readonly OSSBucketVisibility[] = [
+  'public',
+  'chat',
+  'private',
+];
+
+/** Maximum bucket name length enforced by the Station OSS service. */
+export const OSS_BUCKET_NAME_MAX_LENGTH = 120;
+
+/**
+ * Create-bucket form fields mirrored to `domain.OSSBucketCreateRequest`
+ * snake_case JSON tags. The gateway pins owner to the local station, so no
+ * owner field is sent. Zero quota/TTL means unlimited / no TTL.
+ */
+export interface OSSBucketCreateRequest {
+  name: string;
+  defaultVisibility?: OSSBucketVisibility;
+  quotaBytes?: number;
+  ttlDays?: number;
+  description?: string;
 }
 
 /** OSS usage summary. */
@@ -916,6 +947,55 @@ export function parseContextWindow(value: string): number {
   return Math.floor(parsed);
 }
 
+/**
+ * Validate the create-bucket name against the Station OSS service rules:
+ * non-empty after trimming and at most {@link OSS_BUCKET_NAME_MAX_LENGTH}
+ * characters. Returns an actionable error message, or an empty string when
+ * the name is valid. The server re-validates.
+ */
+export function validateOSSBucketName(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) return 'Bucket name is required.';
+  if (trimmed.length > OSS_BUCKET_NAME_MAX_LENGTH) {
+    return `Bucket name must be ${OSS_BUCKET_NAME_MAX_LENGTH} characters or fewer.`;
+  }
+  return '';
+}
+
+/**
+ * Parse the quota-bytes editor field. Blank means unlimited (`0`);
+ * non-numeric, negative or fractional input collapses to a safe non-negative
+ * whole number so the UI never sends `NaN` or a negative int64.
+ */
+export function parseQuotaBytes(value: string): number {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return 0;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.floor(parsed);
+}
+
+/**
+ * Parse the TTL-days editor field. Blank means no TTL (`0`); invalid input
+ * collapses to `0` with the same fail-safe contract as {@link parseQuotaBytes}.
+ */
+export function parseTTLDays(value: string): number {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return 0;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.floor(parsed);
+}
+
+/**
+ * Check whether a non-blank numeric editor field holds a whole non-negative
+ * number. The fail-safe parsers collapse malformed input to `0`, which is also
+ * a legitimate explicit value, so form validation uses this stricter check.
+ */
+export function isNonNegativeWholeNumber(value: string): boolean {
+  return /^\d+$/.test(value.trim());
+}
+
 /** Project an OSS bucket list envelope (`items`). */
 export function projectOSSBuckets(input: unknown): OSSBucketProjection[] {
   return readItemArray(input)
@@ -1212,6 +1292,10 @@ export const unavailableDashboardBackend: DashboardBackend = {
   setAIProviderAccess: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   listOSSBuckets: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  createOSSBucket: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  deleteOSSBucket: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getOSSUsage: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

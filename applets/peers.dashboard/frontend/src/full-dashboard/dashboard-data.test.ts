@@ -22,6 +22,12 @@ import {
   projectMemberStations,
   projectAIProviders,
   parseContextWindow,
+  parseQuotaBytes,
+  parseTTLDays,
+  isNonNegativeWholeNumber,
+  validateOSSBucketName,
+  OSS_BUCKET_NAME_MAX_LENGTH,
+  OSS_BUCKET_VISIBILITY_OPTIONS,
   projectOSSBuckets,
   projectOSSUsage,
   projectOSSAudit,
@@ -647,4 +653,48 @@ test('projectOSSUsage and projectOSSAudit', () => {
   assert.equal(audit.length, 1);
   assert.equal(audit[0].fileKey, 'a.png');
   assert.equal(projectOSSAudit({ items: [{ id: 2 }] }).length, 0);
+});
+
+test('validateOSSBucketName mirrors the Station name rules', () => {
+  assert.equal(validateOSSBucketName('assets'), '');
+  assert.equal(validateOSSBucketName('  assets  '), '');
+  assert.match(validateOSSBucketName(''), /required/);
+  assert.match(validateOSSBucketName('   '), /required/);
+  assert.equal(validateOSSBucketName('a'.repeat(OSS_BUCKET_NAME_MAX_LENGTH)), '');
+  assert.match(validateOSSBucketName('a'.repeat(OSS_BUCKET_NAME_MAX_LENGTH + 1)), /120/);
+});
+
+test('OSS visibility options are exactly the server whitelist', () => {
+  assert.deepEqual([...OSS_BUCKET_VISIBILITY_OPTIONS], ['public', 'chat', 'private']);
+});
+
+test('parseQuotaBytes fails safe for the quota editor', () => {
+  assert.equal(parseQuotaBytes(''), 0);
+  assert.equal(parseQuotaBytes('   '), 0);
+  assert.equal(parseQuotaBytes('1073741824'), 1073741824);
+  assert.equal(parseQuotaBytes(' 2048 '), 2048);
+  assert.equal(parseQuotaBytes('1024.9'), 1024);
+  assert.equal(parseQuotaBytes('0'), 0);
+  assert.equal(parseQuotaBytes('-1'), 0);
+  assert.equal(parseQuotaBytes('abc'), 0);
+  assert.equal(parseQuotaBytes('NaN'), 0);
+});
+
+test('parseTTLDays fails safe for the TTL editor', () => {
+  assert.equal(parseTTLDays(''), 0);
+  assert.equal(parseTTLDays('30'), 30);
+  assert.equal(parseTTLDays(' 7 '), 7);
+  assert.equal(parseTTLDays('30.5'), 30);
+  assert.equal(parseTTLDays('-2'), 0);
+  assert.equal(parseTTLDays('soon'), 0);
+});
+
+test('isNonNegativeWholeNumber accepts only plain non-negative integers', () => {
+  assert.equal(isNonNegativeWholeNumber('0'), true);
+  assert.equal(isNonNegativeWholeNumber(' 12 '), true);
+  assert.equal(isNonNegativeWholeNumber(''), false);
+  assert.equal(isNonNegativeWholeNumber('12.5'), false);
+  assert.equal(isNonNegativeWholeNumber('-1'), false);
+  assert.equal(isNonNegativeWholeNumber('1e3'), false);
+  assert.equal(isNonNegativeWholeNumber('abc'), false);
 });

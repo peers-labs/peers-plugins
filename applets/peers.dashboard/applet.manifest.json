@@ -55,7 +55,8 @@
     "admin.dashboard.access_gate.manage",
     "admin.dashboard.security.manage",
     "admin.dashboard.federation.manage",
-    "admin.dashboard.ai.manage"
+    "admin.dashboard.ai.manage",
+    "admin.dashboard.oss.manage"
   ],
   "services": [
     {
@@ -112,6 +113,8 @@
         "/api/v1/extensibility/dashboard/ai/policy/set",
         "/api/v1/extensibility/dashboard/ai/access/set",
         "/api/v1/extensibility/dashboard/oss/buckets",
+        "/api/v1/extensibility/dashboard/oss/buckets/create",
+        "/api/v1/extensibility/dashboard/oss/buckets/delete",
         "/api/v1/extensibility/dashboard/oss/usage",
         "/api/v1/extensibility/dashboard/oss/audit",
         "/api/v1/extensibility/dashboard/nodes"
@@ -141,14 +144,15 @@
       "admin.dashboard.access_gate.manage",
       "admin.dashboard.security.manage",
       "admin.dashboard.federation.manage",
-      "admin.dashboard.ai.manage"
+      "admin.dashboard.ai.manage",
+      "admin.dashboard.oss.manage"
     ]
   },
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:d8bce756e57a13afe472e00f486b08e3b9b8393d1e6c3a4f073031d3be2db931",
-      "main.web.bundle": "sha256:0c38234d43002e541bb2538c5fb08e8d31210343bf249842f24f16f03a3f7fd7"
+      "main.lynx.bundle": "sha256:68b9479f724749533883be96659eda49391581acbc3ed2f9cc290d88b5ba7980",
+      "main.web.bundle": "sha256:278d83771958d296b8ba60fe8962bd3cb85e8723179d0383b128a64dc6aa01ba"
     }
   }
 }

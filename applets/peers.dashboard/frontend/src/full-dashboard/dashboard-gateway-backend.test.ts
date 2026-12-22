@@ -29,6 +29,9 @@ import {
   PATH_DASHBOARD_AI_MODEL_CREATE,
   PATH_DASHBOARD_AI_POLICY_SET,
   PATH_DASHBOARD_AI_ACCESS_SET,
+  PATH_DASHBOARD_OSS_BUCKETS,
+  PATH_DASHBOARD_OSS_BUCKET_CREATE,
+  PATH_DASHBOARD_OSS_BUCKET_DELETE,
 } from './dashboard-gateway-backend.ts';
 import {
   isResetConfirmationValid,
@@ -546,4 +549,109 @@ test('AI write commands reject denied envelopes with the server reason', async (
     () => backend.createAIModel({ providerId: 'p1', modelId: 'm1', displayName: 'M1' }),
     /manage capability required/,
   );
+});
+
+test('OSS path constants match the gateway contract', () => {
+  assert.equal(PATH_DASHBOARD_OSS_BUCKETS, '/api/v1/extensibility/dashboard/oss/buckets');
+  assert.equal(PATH_DASHBOARD_OSS_BUCKET_CREATE, '/api/v1/extensibility/dashboard/oss/buckets/create');
+  assert.equal(PATH_DASHBOARD_OSS_BUCKET_DELETE, '/api/v1/extensibility/dashboard/oss/buckets/delete');
+});
+
+test('OSS create bucket posts snake_case body and unwraps data', async () => {
+  const bucket = { id: 'b1', name: 'assets', default_visibility: 'public', quota_bytes: 1024, ttl_days: 30 };
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: bucket },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  const data = await backend.createOSSBucket({
+    name: 'assets',
+    defaultVisibility: 'public',
+    quotaBytes: 1024,
+    ttlDays: 30,
+    description: 'shared assets',
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].service, 'plugin-gateway');
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].path, PATH_DASHBOARD_OSS_BUCKET_CREATE);
+  assert.deepEqual(calls[0].body, {
+    name: 'assets',
+    default_visibility: 'public',
+    quota_bytes: 1024,
+    ttl_days: 30,
+    description: 'shared assets',
+  });
+  assert.deepEqual(data, bucket);
+});
+
+test('OSS create bucket defaults visibility to private and omits zero options', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { id: 'b2' } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.createOSSBucket({ name: 'scratch' });
+
+  assert.deepEqual(calls[0].body, { name: 'scratch', default_visibility: 'private' });
+});
+
+test('OSS create bucket does not send owner_ptid', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: {} },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.createOSSBucket({ name: 'local' });
+
+  assert.equal(
+    Object.prototype.hasOwnProperty.call(calls[0].body as Record<string, unknown>, 'owner_ptid'),
+    false,
+  );
+});
+
+test('OSS delete bucket posts id without force by default', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, id: 'b1' },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  const result = await backend.deleteOSSBucket('b1');
+
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].path, PATH_DASHBOARD_OSS_BUCKET_DELETE);
+  assert.deepEqual(calls[0].body, { id: 'b1' });
+  assert.deepEqual(result, { id: 'b1' });
+});
+
+test('OSS delete bucket sends force:true only when explicitly confirmed', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, id: 'b2' },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.deleteOSSBucket('b2', true);
+
+  assert.equal(calls[0].path, PATH_DASHBOARD_OSS_BUCKET_DELETE);
+  assert.deepEqual(calls[0].body, { id: 'b2', force: true });
+});
+
+test('OSS write commands reject denied envelopes with the server reason', async () => {
+  const { transport } = postTransport(() => ({
+    status: 403,
+    body: { allowed: false, code: 'role_forbidden', reason: 'oss manage required' },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await assert.rejects(
+    () => backend.createOSSBucket({ name: 'x' }),
+    /oss manage required/,
+  );
+  await assert.rejects(() => backend.deleteOSSBucket('b1', true), /oss manage required/);
 });

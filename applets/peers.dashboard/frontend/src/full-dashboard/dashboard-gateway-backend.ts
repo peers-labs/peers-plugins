@@ -16,6 +16,7 @@ import {
   type AICredentialSetRequest,
   type AIModelCreateRequest,
   type DashboardBackend,
+  type OSSBucketCreateRequest,
 } from './dashboard-data.ts';
 
 export const PATH_DASHBOARD_OVERVIEW_STATS =
@@ -96,6 +97,10 @@ export const PATH_DASHBOARD_AI_ACCESS_SET =
   '/api/v1/extensibility/dashboard/ai/access/set';
 export const PATH_DASHBOARD_OSS_BUCKETS =
   '/api/v1/extensibility/dashboard/oss/buckets';
+export const PATH_DASHBOARD_OSS_BUCKET_CREATE =
+  '/api/v1/extensibility/dashboard/oss/buckets/create';
+export const PATH_DASHBOARD_OSS_BUCKET_DELETE =
+  '/api/v1/extensibility/dashboard/oss/buckets/delete';
 export const PATH_DASHBOARD_OSS_USAGE =
   '/api/v1/extensibility/dashboard/oss/usage';
 export const PATH_DASHBOARD_OSS_AUDIT =
@@ -109,6 +114,7 @@ interface DashboardEnvelope {
   items?: unknown;
   total?: number;
   page?: number;
+  id?: string;
   code?: string;
   reason?: string;
   confirm?: string;
@@ -452,6 +458,27 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     async listOSSBuckets() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_OSS_BUCKETS);
       return envelope.items ?? [];
+    },
+    async createOSSBucket(request: OSSBucketCreateRequest) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_OSS_BUCKET_CREATE, {
+        name: request.name,
+        default_visibility: request.defaultVisibility ?? 'private',
+        ...(request.quotaBytes !== undefined && request.quotaBytes > 0
+          ? { quota_bytes: request.quotaBytes }
+          : {}),
+        ...(request.ttlDays !== undefined && request.ttlDays > 0 ? { ttl_days: request.ttlDays } : {}),
+        ...(request.description && request.description.trim().length > 0
+          ? { description: request.description }
+          : {}),
+      });
+      return envelope.data ?? {};
+    },
+    async deleteOSSBucket(id: string, force = false) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_OSS_BUCKET_DELETE, {
+        id,
+        ...(force ? { force: true } : {}),
+      });
+      return { id: typeof envelope.id === 'string' && envelope.id.length > 0 ? envelope.id : id };
     },
     async getOSSUsage() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_OSS_USAGE);
