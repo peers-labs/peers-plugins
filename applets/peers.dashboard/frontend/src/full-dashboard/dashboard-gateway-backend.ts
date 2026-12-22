@@ -19,6 +19,8 @@ export const PATH_DASHBOARD_RECENT_AUDIT_LOGS =
   '/api/v1/extensibility/dashboard/overview/recent-audit-logs';
 export const PATH_DASHBOARD_ACTORS = '/api/v1/extensibility/dashboard/actors';
 export const PATH_DASHBOARD_NODES = '/api/v1/extensibility/dashboard/nodes';
+export const PATH_DASHBOARD_ACTIVE_SESSIONS =
+  '/api/v1/extensibility/dashboard/sessions/active';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -148,6 +150,14 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     async getNodesOverview() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_NODES);
       return envelope.data ?? {};
+    },
+    async getActiveSessions(limit = 50) {
+      const safeLimit = Math.max(1, Math.min(200, Math.floor(limit) || 50));
+      const envelope = await getDashboardEnvelope(
+        transport,
+        `${PATH_DASHBOARD_ACTIVE_SESSIONS}?limit=${safeLimit}`,
+      );
+      return envelope.items ?? [];
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACTOR_REPAIR, {

@@ -7,6 +7,7 @@ import {
   createGatewayDashboardBackend,
   PATH_DASHBOARD_ACTORS,
   PATH_DASHBOARD_ACTOR_REPAIR,
+  PATH_DASHBOARD_ACTIVE_SESSIONS,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
@@ -227,4 +228,22 @@ test('reset confirmation requires the exact token after trim', () => {
   assert.equal(isResetConfirmationValid('reset-identity'), false);
   assert.equal(isResetConfirmationValid('RESET-IDENTITY '), true);
   assert.equal(isResetConfirmationValid(''), false);
+});
+
+test('getActiveSessions posts the read path and unwraps items', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: {
+      allowed: true,
+      items: [
+        { session_id: 's1', actor_ptid: 'p:bob', preferred_username: 'bob', device_type: 'desktop' },
+      ],
+    },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  const sessions = await backend.getActiveSessions(25);
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[0].path, `${PATH_DASHBOARD_ACTIVE_SESSIONS}?limit=25`);
+  assert.equal((sessions as unknown[]).length, 1);
 });

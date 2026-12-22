@@ -60,6 +60,7 @@ export interface DashboardBackend {
   getRecentAuditLogs(limit?: number): Promise<unknown>;
   listActors(query: ActorListQuery): Promise<unknown>;
   getNodesOverview(): Promise<unknown>;
+  getActiveSessions(limit?: number): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -128,6 +129,17 @@ export interface AuditLogRowProjection {
   username: string;
   action: string;
   resource: string;
+  createdAt: string;
+}
+
+/** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
+export interface SessionRowProjection {
+  sessionId: string;
+  actorPtid: string;
+  username: string;
+  deviceType: string;
+  ipAddress: string;
+  lastActiveAt: string;
   createdAt: string;
 }
 
@@ -373,6 +385,22 @@ export function projectAuditLogRows(input: unknown): AuditLogRowProjection[] {
     }));
 }
 
+/** Project global active-session payloads into compact Lynx rows. */
+export function projectSessionRows(input: unknown): SessionRowProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      sessionId: asString(entry.session_id),
+      actorPtid: asString(entry.actor_ptid),
+      username: asString(entry.preferred_username),
+      deviceType: asString(entry.device_type),
+      ipAddress: asString(entry.ip_address),
+      lastActiveAt: asString(entry.last_active_at),
+      createdAt: asString(entry.created_at),
+    }));
+}
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((item) => asString(item)).filter((item) => item.length > 0);
@@ -472,6 +500,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   listActors: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getNodesOverview: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getActiveSessions: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

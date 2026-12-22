@@ -72,6 +72,7 @@
         "/api/v1/extensibility/dashboard/overview/recent-audit-logs",
         "/api/v1/extensibility/dashboard/actors",
         "/api/v1/extensibility/dashboard/actors/repair",
+        "/api/v1/extensibility/dashboard/sessions/active",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -100,8 +101,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:edf232b0d512c2f891caebaa7eb66cf67ae1fcc388be555de39495baddcb5194",
-      "main.web.bundle": "sha256:31511bcaafe6f917a4723786bc2c6c658ff030f1ae720d21e84400b2290c804a"
+      "main.lynx.bundle": "sha256:b9413ac21e612d1955b016d14454884aae362df0ef7cde418453355e9f13ccb7",
+      "main.web.bundle": "sha256:04287366924af0520bdeb259cef3738cb62327f376866359ab8b5876fbca42ac"
     }
   }
 }
