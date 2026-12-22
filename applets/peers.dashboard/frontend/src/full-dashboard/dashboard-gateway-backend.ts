@@ -58,6 +58,18 @@ export const PATH_DASHBOARD_ADMIN_DISABLE =
   '/api/v1/extensibility/dashboard/security/admins/disable';
 export const PATH_DASHBOARD_ADMIN_DELETE =
   '/api/v1/extensibility/dashboard/security/admins/delete';
+export const PATH_DASHBOARD_FEDERATION_LIST =
+  '/api/v1/extensibility/dashboard/federation/list';
+export const PATH_DASHBOARD_FEDERATION_STATIONS =
+  '/api/v1/extensibility/dashboard/federation/stations';
+export const PATH_DASHBOARD_FEDERATION_CREATE =
+  '/api/v1/extensibility/dashboard/federation/create';
+export const PATH_DASHBOARD_FEDERATION_JOIN =
+  '/api/v1/extensibility/dashboard/federation/join';
+export const PATH_DASHBOARD_FEDERATION_LEAVE =
+  '/api/v1/extensibility/dashboard/federation/leave';
+export const PATH_DASHBOARD_FEDERATION_DELETE =
+  '/api/v1/extensibility/dashboard/federation/delete';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -298,6 +310,43 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     },
     async deleteAdmin(id: number) {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ADMIN_DELETE, { id });
+      return envelope.data ?? {};
+    },
+    async listFederations() {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_FEDERATION_LIST, {});
+      return envelope.items ?? [];
+    },
+    async listFederationStations(federationId: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_FEDERATION_STATIONS, {
+        federation_id: federationId,
+      });
+      return envelope.items ?? [];
+    },
+    async createFederation(name: string, description: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_FEDERATION_CREATE, {
+        name,
+        description,
+        policy_type: 'single_admin',
+      });
+      return envelope.data ?? {};
+    },
+    async joinFederation(federationId: string, endpoint: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_FEDERATION_JOIN, {
+        federation_id: federationId,
+        federation_endpoint: endpoint,
+      });
+      return envelope.data ?? {};
+    },
+    async leaveFederation(federationId: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_FEDERATION_LEAVE, {
+        federation_id: federationId,
+      });
+      return envelope.data ?? {};
+    },
+    async deleteFederation(federationId: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_FEDERATION_DELETE, {
+        federation_id: federationId,
+      });
       return envelope.data ?? {};
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {

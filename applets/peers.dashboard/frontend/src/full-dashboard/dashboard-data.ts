@@ -79,6 +79,12 @@ export interface DashboardBackend {
   createAdmin(request: AdminCreateRequest): Promise<unknown>;
   setAdminEnabled(id: number, enabled: boolean): Promise<unknown>;
   deleteAdmin(id: number): Promise<unknown>;
+  listFederations(): Promise<unknown>;
+  listFederationStations(federationId: string): Promise<unknown>;
+  createFederation(name: string, description: string): Promise<unknown>;
+  joinFederation(federationId: string, endpoint: string): Promise<unknown>;
+  leaveFederation(federationId: string): Promise<unknown>;
+  deleteFederation(federationId: string): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -254,6 +260,29 @@ export interface AdminCreateRequest {
   username: string;
   password: string;
   displayName?: string;
+}
+
+/** Federation summary row for the Federation route. */
+export interface FederationProjection {
+  federationId: string;
+  name: string;
+  description: string;
+  status: string;
+  sequencerStationPeerId: string;
+  memberStationCount: number;
+  headSeq: string;
+  myRole: string;
+  canLeave: boolean;
+  canArchive: boolean;
+}
+
+/** Member station row for a federation. */
+export interface MemberStationProjection {
+  stationPeerId: string;
+  stationName: string;
+  stationUrl: string;
+  status: string;
+  syncStatus: string;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -672,6 +701,49 @@ export function projectAdmins(input: unknown): AdminProjection[] {
     .filter((row) => row.username.length > 0);
 }
 
+function asText(value: unknown): string {
+  if (typeof value === 'number' || typeof value === 'bigint') return String(value);
+  return asString(value);
+}
+
+/** Project a federation list envelope (`items`). */
+export function projectFederations(input: unknown): FederationProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => {
+      const capability = asRecord(entry.capability);
+      return {
+        federationId: asString(entry.federation_id ?? entry.federationId),
+        name: asString(entry.name),
+        description: asString(entry.description),
+        status: asString(entry.status),
+        sequencerStationPeerId: asString(entry.sequencer_station_peer_id ?? entry.sequencerStationPeerId),
+        memberStationCount: asCount(entry.member_station_count ?? entry.memberStationCount),
+        headSeq: asText(entry.head_seq ?? entry.headSeq),
+        myRole: asString(entry.my_role ?? entry.myRole),
+        canLeave: capability?.can_leave === true,
+        canArchive: capability?.can_archive === true,
+      };
+    })
+    .filter((row) => row.federationId.length > 0);
+}
+
+/** Project a member-station list envelope (`items`). */
+export function projectMemberStations(input: unknown): MemberStationProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      stationPeerId: asString(entry.station_peer_id ?? entry.stationPeerId),
+      stationName: asString(entry.station_name ?? entry.stationName),
+      stationUrl: asString(entry.station_url ?? entry.stationUrl),
+      status: asString(entry.status),
+      syncStatus: asString(entry.sync_status ?? entry.syncStatus),
+    }))
+    .filter((row) => row.stationPeerId.length > 0);
+}
+
 /** Project global active-session payloads into compact Lynx rows. */
 export function projectSessionRows(input: unknown): SessionRowProjection[] {
   return readItemArray(input)
@@ -890,6 +962,18 @@ export const unavailableDashboardBackend: DashboardBackend = {
   setAdminEnabled: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   deleteAdmin: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listFederations: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listFederationStations: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  createFederation: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  joinFederation: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  leaveFederation: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  deleteFederation: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

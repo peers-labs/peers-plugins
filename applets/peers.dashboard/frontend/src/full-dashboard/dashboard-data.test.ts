@@ -18,6 +18,8 @@ import {
   projectAccessPolicy,
   projectInviteCodes,
   projectAdmins,
+  projectFederations,
+  projectMemberStations,
   splitListField,
 } from './dashboard-data.ts';
 
@@ -553,4 +555,34 @@ test('projectAdmins maps rows and never exposes password hash', () => {
   assert.equal(admins[0].username, 'root');
   assert.equal(admins[0].isSuperUser, true);
   assert.equal((admins[0] as unknown as Record<string, unknown>).passwordHash, undefined);
+});
+
+test('projectFederations maps snake_case and capability flags', () => {
+  const feds = projectFederations({
+    items: [
+      {
+        federation_id: 'f1', name: 'Ops', status: 'active', member_station_count: 3,
+        head_seq: 42, my_role: 'owner', capability: { can_leave: false, can_archive: true },
+      },
+      { name: 'no-id' },
+    ],
+  });
+  assert.equal(feds.length, 1);
+  assert.equal(feds[0].federationId, 'f1');
+  assert.equal(feds[0].memberStationCount, 3);
+  assert.equal(feds[0].headSeq, '42');
+  assert.equal(feds[0].canArchive, true);
+  assert.equal(feds[0].canLeave, false);
+});
+
+test('projectMemberStations maps rows and drops id-less entries', () => {
+  const stations = projectMemberStations({
+    items: [
+      { station_peer_id: 'p1', station_name: 'A', status: 'online', sync_status: 'synced' },
+      { station_name: 'no-id' },
+    ],
+  });
+  assert.equal(stations.length, 1);
+  assert.equal(stations[0].stationPeerId, 'p1');
+  assert.equal(stations[0].syncStatus, 'synced');
 });

@@ -53,7 +53,8 @@
     "admin.dashboard.actor.repair",
     "admin.dashboard.relay.manage",
     "admin.dashboard.access_gate.manage",
-    "admin.dashboard.security.manage"
+    "admin.dashboard.security.manage",
+    "admin.dashboard.federation.manage"
   ],
   "services": [
     {
@@ -94,6 +95,12 @@
         "/api/v1/extensibility/dashboard/security/admins/enable",
         "/api/v1/extensibility/dashboard/security/admins/disable",
         "/api/v1/extensibility/dashboard/security/admins/delete",
+        "/api/v1/extensibility/dashboard/federation/list",
+        "/api/v1/extensibility/dashboard/federation/stations",
+        "/api/v1/extensibility/dashboard/federation/create",
+        "/api/v1/extensibility/dashboard/federation/join",
+        "/api/v1/extensibility/dashboard/federation/leave",
+        "/api/v1/extensibility/dashboard/federation/delete",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -119,14 +126,15 @@
       "admin.dashboard.actor.repair",
       "admin.dashboard.relay.manage",
       "admin.dashboard.access_gate.manage",
-      "admin.dashboard.security.manage"
+      "admin.dashboard.security.manage",
+      "admin.dashboard.federation.manage"
     ]
   },
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:6d23104628e972abe28c5ee20c9dc228afe46bf516e8dc471ef7c14fe8cf887c",
-      "main.web.bundle": "sha256:efbdb4c37976abfa71409f82a602c7f1da9dadb1b6c746fd0d3fe020298fb53e"
+      "main.lynx.bundle": "sha256:d287f8a97a9a73814b30720dd034a9740ac402dad4ee87e5da5ae36aba4aba6b",
+      "main.web.bundle": "sha256:df64de49b7df939c151e23323a40da6cf89771590fb21303ee9134d5862202cf"
     }
   }
 }
