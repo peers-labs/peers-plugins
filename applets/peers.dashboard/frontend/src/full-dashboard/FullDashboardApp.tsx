@@ -39,6 +39,7 @@ import { SystemRoute } from './SystemRoute.tsx';
 import { StorageRoute } from './StorageRoute.tsx';
 import { LogsRoute } from './LogsRoute.tsx';
 import { TransportRoute } from './TransportRoute.tsx';
+import { RelayAttachmentsRoute } from './RelayAttachmentsRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -319,6 +320,8 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
           <LogsRoute backend={backend} />
         ) : activeEntry.id === 'transport' ? (
           <TransportRoute backend={backend} />
+        ) : activeEntry.id === 'relay-attachments' ? (
+          <RelayAttachmentsRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}

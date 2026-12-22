@@ -148,7 +148,7 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     primaryApiModules: ['api/relayAttachments.ts'],
     complexity: 'table',
     lynxUiComponentsNeeded: ['list', 'tag', 'button'],
-    migrationStatus: 'shell',
+    migrationStatus: 'data-wired',
   },
   {
     id: 'access-gates',

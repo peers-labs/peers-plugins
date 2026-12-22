@@ -66,6 +66,10 @@ export interface DashboardBackend {
   getStorageInfo(): Promise<unknown>;
   getAuditLogs(page?: number, pageSize?: number): Promise<unknown>;
   getFriendChatStats(): Promise<unknown>;
+  listRelayAttachments(): Promise<unknown>;
+  importRelayAttachment(invitation: unknown): Promise<RelayMutationResult>;
+  deleteRelayAttachment(relayPeerId: string): Promise<RelayMutationResult>;
+  retryRelayAttachment(relayPeerId: string): Promise<RelayMutationResult>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -155,6 +159,26 @@ export interface FriendChatStatsProjection {
   outbox: number;
   attachments: number;
   updatedAt: string;
+}
+
+/** One Relay attachment row for the Relay Attachments route. */
+export interface RelayAttachmentProjection {
+  relayPeerId: string;
+  label: string;
+  state: string;
+  enabled: boolean;
+  cleanupPending: boolean;
+  controlOrigin: string;
+  dialAddresses: string[];
+  lastError: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Result of a Relay lifecycle mutation. */
+export interface RelayMutationResult {
+  relayPeerId: string;
+  state: string;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -481,6 +505,35 @@ export function projectFriendChatStats(input: unknown): FriendChatStatsProjectio
   };
 }
 
+/** Project a Relay attachment list envelope (`items`). */
+export function projectRelayAttachments(input: unknown): RelayAttachmentProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      relayPeerId: asString(entry.relay_peer_id ?? entry.relayPeerId),
+      label: asString(entry.label),
+      state: asString(entry.state),
+      enabled: entry.enabled === true,
+      cleanupPending: entry.cleanup_pending === true,
+      controlOrigin: asString(entry.control_origin ?? entry.controlOrigin),
+      dialAddresses: asStringArray(entry.dial_addresses ?? entry.dialAddresses),
+      lastError: asString(entry.last_error ?? entry.lastError),
+      createdAt: asString(entry.created_at ?? entry.createdAt),
+      updatedAt: asString(entry.updated_at ?? entry.updatedAt),
+    }))
+    .filter((row) => row.relayPeerId.length > 0);
+}
+
+/** Project a Relay mutation `data` object into a compact result. */
+export function projectRelayMutation(input: unknown): RelayMutationResult {
+  const root = asRecord(input) ?? {};
+  return {
+    relayPeerId: asString(root.relay_peer_id ?? root.relayPeerId),
+    state: asString(root.state),
+  };
+}
+
 /** Project global active-session payloads into compact Lynx rows. */
 export function projectSessionRows(input: unknown): SessionRowProjection[] {
   return readItemArray(input)
@@ -673,6 +726,14 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getAuditLogs: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getFriendChatStats: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listRelayAttachments: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  importRelayAttachment: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  deleteRelayAttachment: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  retryRelayAttachment: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

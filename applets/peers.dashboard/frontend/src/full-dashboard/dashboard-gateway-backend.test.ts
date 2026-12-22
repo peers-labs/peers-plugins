@@ -13,6 +13,10 @@ import {
   PATH_DASHBOARD_STORAGE_INFO,
   PATH_DASHBOARD_AUDIT_LOGS,
   PATH_DASHBOARD_TRANSPORT_STATS,
+  PATH_DASHBOARD_RELAY_ATTACHMENTS,
+  PATH_DASHBOARD_RELAY_DELETE,
+  PATH_DASHBOARD_RELAY_RETRY,
+  PATH_DASHBOARD_RELAY_IMPORT,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
@@ -322,4 +326,27 @@ test('getFriendChatStats reads the transport path and unwraps data', async () =>
   const data = (await backend.getFriendChatStats()) as { sessions?: number };
   assert.equal(calls[0].path, PATH_DASHBOARD_TRANSPORT_STATS);
   assert.equal(data.sessions, 4);
+});
+
+test('relay list and lifecycle commands use the relay paths', async () => {
+  const { transport, calls } = postTransport((req) => {
+    if (req.path === PATH_DASHBOARD_RELAY_ATTACHMENTS) {
+      return { status: 200, body: { allowed: true, items: [{ relay_peer_id: 'r1' }] } };
+    }
+    return { status: 200, body: { allowed: true, data: { relay_peer_id: 'r1', state: 'ok' } } };
+  });
+  const backend = createGatewayDashboardBackend(transport);
+
+  const items = (await backend.listRelayAttachments()) as Array<{ relay_peer_id: string }>;
+  assert.equal(calls[0].path, PATH_DASHBOARD_RELAY_ATTACHMENTS);
+  assert.equal(items[0].relay_peer_id, 'r1');
+
+  await backend.importRelayAttachment({ relay_peer_id: 'r2' });
+  assert.equal(calls[1].path, PATH_DASHBOARD_RELAY_IMPORT);
+
+  await backend.deleteRelayAttachment('r1');
+  assert.equal(calls[2].path, PATH_DASHBOARD_RELAY_DELETE);
+
+  await backend.retryRelayAttachment('r1');
+  assert.equal(calls[3].path, PATH_DASHBOARD_RELAY_RETRY);
 });

@@ -5,6 +5,7 @@ import {
 } from '../dashboard-gateway.ts';
 import {
   projectMaintenanceResult,
+  projectRelayMutation,
   type ActorMaintenanceResult,
   type ActorRepairRequest,
   type ActorListQuery,
@@ -31,6 +32,14 @@ export const PATH_DASHBOARD_AUDIT_LOGS =
   '/api/v1/extensibility/dashboard/audit-logs';
 export const PATH_DASHBOARD_TRANSPORT_STATS =
   '/api/v1/extensibility/dashboard/transport/friend-chat-stats';
+export const PATH_DASHBOARD_RELAY_ATTACHMENTS =
+  '/api/v1/extensibility/dashboard/relay/attachments';
+export const PATH_DASHBOARD_RELAY_IMPORT =
+  '/api/v1/extensibility/dashboard/relay/attachments/import';
+export const PATH_DASHBOARD_RELAY_DELETE =
+  '/api/v1/extensibility/dashboard/relay/attachments/delete';
+export const PATH_DASHBOARD_RELAY_RETRY =
+  '/api/v1/extensibility/dashboard/relay/attachments/retry';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -194,6 +203,26 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     async getFriendChatStats() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_TRANSPORT_STATS);
       return envelope.data ?? {};
+    },
+    async listRelayAttachments() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_RELAY_ATTACHMENTS);
+      return envelope.items ?? [];
+    },
+    async importRelayAttachment(invitation: unknown) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_RELAY_IMPORT, invitation);
+      return projectRelayMutation(envelope.data);
+    },
+    async deleteRelayAttachment(relayPeerId: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_RELAY_DELETE, {
+        relay_peer_id: relayPeerId,
+      });
+      return projectRelayMutation(envelope.data);
+    },
+    async retryRelayAttachment(relayPeerId: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_RELAY_RETRY, {
+        relay_peer_id: relayPeerId,
+      });
+      return projectRelayMutation(envelope.data);
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACTOR_REPAIR, {

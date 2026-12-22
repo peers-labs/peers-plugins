@@ -50,7 +50,8 @@
     "admin.plugins.uninstall",
     "admin.gateway.revoke",
     "admin.dashboard.read",
-    "admin.dashboard.actor.repair"
+    "admin.dashboard.actor.repair",
+    "admin.dashboard.relay.manage"
   ],
   "services": [
     {
@@ -78,6 +79,10 @@
         "/api/v1/extensibility/dashboard/storage/info",
         "/api/v1/extensibility/dashboard/audit-logs",
         "/api/v1/extensibility/dashboard/transport/friend-chat-stats",
+        "/api/v1/extensibility/dashboard/relay/attachments",
+        "/api/v1/extensibility/dashboard/relay/attachments/import",
+        "/api/v1/extensibility/dashboard/relay/attachments/delete",
+        "/api/v1/extensibility/dashboard/relay/attachments/retry",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -100,14 +105,15 @@
       "admin.plugins.uninstall",
       "admin.gateway.revoke",
       "admin.dashboard.read",
-      "admin.dashboard.actor.repair"
+      "admin.dashboard.actor.repair",
+      "admin.dashboard.relay.manage"
     ]
   },
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:8003dbfcd8b0bc7393bd82d6c494b666d78a568b1b8e5322eb17524b40fbcbe9",
-      "main.web.bundle": "sha256:eee625b0d824bc77c205934c8ec8680650b21051a752e4966516b9293ec7aea2"
+      "main.lynx.bundle": "sha256:f84924b28d50ddcd392fc2cb92bce191912771fb18d9fc0e30514ece521fa563",
+      "main.web.bundle": "sha256:0ea3f9923281d4a93a25a12cfc75755647792c2177f95c02ff2b866dcc78a619"
     }
   }
 }

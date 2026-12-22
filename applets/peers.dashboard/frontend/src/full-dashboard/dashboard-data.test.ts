@@ -13,6 +13,8 @@ import {
   projectStorageInfo,
   projectAuditLogPage,
   projectFriendChatStats,
+  projectRelayAttachments,
+  projectRelayMutation,
 } from './dashboard-data.ts';
 
 const EXPECTED_ROUTE_IDS = [
@@ -463,5 +465,31 @@ test('projectFriendChatStats maps snake_case counters and fails safe', () => {
   );
   assert.deepEqual(projectFriendChatStats(undefined), {
     sessions: 0, messages: 0, friendRequests: 0, outbox: 0, attachments: 0, updatedAt: '',
+  });
+});
+
+test('projectRelayAttachments maps snake_case rows and drops id-less entries', () => {
+  const rows = projectRelayAttachments({
+    items: [
+      {
+        relay_peer_id: 'relay-1', label: 'Home', state: 'ready', enabled: true,
+        cleanup_pending: false, control_origin: 'peer',
+        dial_addresses: ['/ip4/127.0.0.1/tcp/1'], last_error: '',
+        created_at: 't0', updated_at: 't1',
+      },
+      { state: 'ready' },
+    ],
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].relayPeerId, 'relay-1');
+  assert.equal(rows[0].label, 'Home');
+  assert.equal(rows[0].enabled, true);
+  assert.deepEqual(rows[0].dialAddresses, ['/ip4/127.0.0.1/tcp/1']);
+});
+
+test('projectRelayMutation reads data envelope', () => {
+  assert.deepEqual(projectRelayMutation({ relay_peer_id: 'r9', state: 'deleted' }), {
+    relayPeerId: 'r9',
+    state: 'deleted',
   });
 });
