@@ -62,6 +62,7 @@ export interface DashboardBackend {
   getNodesOverview(): Promise<unknown>;
   getActiveSessions(limit?: number): Promise<unknown>;
   getSubservers(): Promise<unknown>;
+  getSystemInfo(): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -149,6 +150,19 @@ export interface SubServerRowProjection {
   name: string;
   type: string;
   status: string;
+}
+
+/** Key/value view for the ReactLynx System route. */
+export interface SystemInfoProjection {
+  startedAt: string;
+  goVersion: string;
+  listenAddr: string;
+  hostname: string;
+  numCPU: number;
+  numGoroutine: number;
+  memAllocMB: number;
+  memSysMB: number;
+  gcCount: number;
 }
 
 export interface NodeAddressProjection {
@@ -421,6 +435,22 @@ export function projectSubserverRows(input: unknown): SubServerRowProjection[] {
     }));
 }
 
+/** Project the SystemInfo `data` object into a safe key/value view. */
+export function projectSystemInfo(input: unknown): SystemInfoProjection {
+  const root = asRecord(input) ?? {};
+  return {
+    startedAt: asString(root.started_at),
+    goVersion: asString(root.go_version),
+    listenAddr: asString(root.listen_addr),
+    hostname: asString(root.hostname),
+    numCPU: asCount(root.num_cpu),
+    numGoroutine: asCount(root.num_goroutine),
+    memAllocMB: asCount(root.mem_alloc_mb),
+    memSysMB: asCount(root.mem_sys_mb),
+    gcCount: asCount(root.gc_count),
+  };
+}
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((item) => asString(item)).filter((item) => item.length > 0);
@@ -524,6 +554,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getActiveSessions: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getSubservers: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getSystemInfo: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

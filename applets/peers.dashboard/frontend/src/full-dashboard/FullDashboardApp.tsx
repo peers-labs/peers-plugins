@@ -35,6 +35,7 @@ import { ActorsRoute } from './ActorsRoute.tsx';
 import { NodesRoute } from './NodesRoute.tsx';
 import { SessionsRoute } from './SessionsRoute.tsx';
 import { SubserversRoute } from './SubserversRoute.tsx';
+import { SystemRoute } from './SystemRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -307,6 +308,8 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
           <SessionsRoute backend={backend} />
         ) : activeEntry.id === 'subservers' ? (
           <SubserversRoute backend={backend} />
+        ) : activeEntry.id === 'system' ? (
+          <SystemRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}

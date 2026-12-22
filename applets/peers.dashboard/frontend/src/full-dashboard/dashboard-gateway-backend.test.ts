@@ -9,6 +9,7 @@ import {
   PATH_DASHBOARD_ACTOR_REPAIR,
   PATH_DASHBOARD_ACTIVE_SESSIONS,
   PATH_DASHBOARD_SUBSERVERS,
+  PATH_DASHBOARD_SYSTEM_INFO,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
@@ -17,6 +18,7 @@ import {
   isResetConfirmationValid,
   maintenanceRemovedTotal,
   projectMaintenanceResult,
+  projectSystemInfo,
   RESET_IDENTITY_CONFIRM_TOKEN,
 } from './dashboard-data.ts';
 
@@ -258,4 +260,26 @@ test('getSubservers reads the system subservers path and unwraps items', async (
   const items = await backend.getSubservers();
   assert.equal(calls[0].path, PATH_DASHBOARD_SUBSERVERS);
   assert.equal((items as unknown[]).length, 1);
+});
+
+test('projectSystemInfo coerces malformed metrics and gateway unwraps data', async () => {
+  const info = projectSystemInfo({
+    go_version: 'go1.26',
+    num_cpu: '8',
+    num_goroutine: 12,
+    mem_alloc_mb: 'bad',
+  });
+  assert.equal(info.goVersion, 'go1.26');
+  assert.equal(info.numCPU, 8);
+  assert.equal(info.numGoroutine, 12);
+  assert.equal(info.memAllocMB, 0);
+
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { go_version: 'go1.26' } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+  const data = (await backend.getSystemInfo()) as { go_version?: string };
+  assert.equal(calls[0].path, PATH_DASHBOARD_SYSTEM_INFO);
+  assert.equal(data.go_version, 'go1.26');
 });
