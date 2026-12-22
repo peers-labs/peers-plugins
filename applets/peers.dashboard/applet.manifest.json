@@ -115,6 +115,7 @@
         "/api/v1/extensibility/dashboard/oss/buckets",
         "/api/v1/extensibility/dashboard/oss/buckets/create",
         "/api/v1/extensibility/dashboard/oss/buckets/delete",
+        "/api/v1/extensibility/dashboard/oss/upload",
         "/api/v1/extensibility/dashboard/oss/usage",
         "/api/v1/extensibility/dashboard/oss/audit",
         "/api/v1/extensibility/dashboard/nodes"
