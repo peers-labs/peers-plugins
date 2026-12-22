@@ -9,6 +9,12 @@ import {
   type ActorMaintenanceResult,
   type ActorRepairRequest,
   type ActorListQuery,
+  type AIProviderAccessRequest,
+  type AIProviderCreateRequest,
+  type AIProviderPolicyRequest,
+  type AIProviderUpdateRequest,
+  type AICredentialSetRequest,
+  type AIModelCreateRequest,
   type DashboardBackend,
 } from './dashboard-data.ts';
 
@@ -72,6 +78,22 @@ export const PATH_DASHBOARD_FEDERATION_DELETE =
   '/api/v1/extensibility/dashboard/federation/delete';
 export const PATH_DASHBOARD_AI_PROVIDERS =
   '/api/v1/extensibility/dashboard/ai/providers';
+export const PATH_DASHBOARD_AI_PROVIDER_CREATE =
+  '/api/v1/extensibility/dashboard/ai/providers/create';
+export const PATH_DASHBOARD_AI_PROVIDER_UPDATE =
+  '/api/v1/extensibility/dashboard/ai/providers/update';
+export const PATH_DASHBOARD_AI_PROVIDER_DELETE =
+  '/api/v1/extensibility/dashboard/ai/providers/delete';
+export const PATH_DASHBOARD_AI_CREDENTIAL_SET =
+  '/api/v1/extensibility/dashboard/ai/credentials/set';
+export const PATH_DASHBOARD_AI_CREDENTIAL_DELETE =
+  '/api/v1/extensibility/dashboard/ai/credentials/delete';
+export const PATH_DASHBOARD_AI_MODEL_CREATE =
+  '/api/v1/extensibility/dashboard/ai/models/create';
+export const PATH_DASHBOARD_AI_POLICY_SET =
+  '/api/v1/extensibility/dashboard/ai/policy/set';
+export const PATH_DASHBOARD_AI_ACCESS_SET =
+  '/api/v1/extensibility/dashboard/ai/access/set';
 export const PATH_DASHBOARD_OSS_BUCKETS =
   '/api/v1/extensibility/dashboard/oss/buckets';
 export const PATH_DASHBOARD_OSS_USAGE =
@@ -360,6 +382,72 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     async listAIProviders() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_AI_PROVIDERS);
       return envelope.items ?? [];
+    },
+    async createAIProvider(request: AIProviderCreateRequest) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_PROVIDER_CREATE, {
+        provider_id: request.providerId,
+        display_name: request.displayName,
+        base_url: request.baseUrl,
+        ...(request.protocol ? { protocol: request.protocol } : {}),
+        ...(request.cliAdapterId ? { cli_adapter_id: request.cliAdapterId } : {}),
+      });
+      return envelope.data ?? {};
+    },
+    async updateAIProvider(request: AIProviderUpdateRequest) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_PROVIDER_UPDATE, {
+        provider_id: request.providerId,
+        ...(request.version !== undefined ? { version: request.version } : {}),
+        ...(request.displayName !== undefined ? { display_name: request.displayName } : {}),
+        ...(request.baseUrl !== undefined ? { base_url: request.baseUrl } : {}),
+        ...(request.enabled !== undefined ? { enabled: request.enabled } : {}),
+      });
+      return envelope.data ?? {};
+    },
+    async deleteAIProvider(providerId: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_PROVIDER_DELETE, {
+        provider_id: providerId,
+      });
+      return envelope.data ?? {};
+    },
+    async setAICredential(request: AICredentialSetRequest) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_CREDENTIAL_SET, {
+        provider_id: request.providerId,
+        api_key: request.apiKey,
+      });
+      return envelope.data ?? {};
+    },
+    async deleteAICredential(providerId: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_CREDENTIAL_DELETE, {
+        provider_id: providerId,
+      });
+      return envelope.data ?? {};
+    },
+    async createAIModel(request: AIModelCreateRequest) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_MODEL_CREATE, {
+        provider_id: request.providerId,
+        model_id: request.modelId,
+        display_name: request.displayName,
+        ...(request.contextWindow !== undefined && request.contextWindow > 0
+          ? { context_window: request.contextWindow }
+          : {}),
+        ...(request.enabled !== undefined ? { enabled: request.enabled } : {}),
+      });
+      return envelope.data ?? {};
+    },
+    async setAIProviderPolicy(request: AIProviderPolicyRequest) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_POLICY_SET, {
+        personal_providers_enabled: request.personalProvidersEnabled,
+        ...(request.revision !== undefined ? { revision: request.revision } : {}),
+      });
+      return envelope.data ?? {};
+    },
+    async setAIProviderAccess(request: AIProviderAccessRequest) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_AI_ACCESS_SET, {
+        provider_id: request.providerId,
+        grants: request.grants,
+        ...(request.revision !== undefined ? { revision: request.revision } : {}),
+      });
+      return envelope.data ?? {};
     },
     async listOSSBuckets() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_OSS_BUCKETS);

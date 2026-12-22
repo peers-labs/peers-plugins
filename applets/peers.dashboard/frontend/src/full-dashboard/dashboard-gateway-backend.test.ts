@@ -20,6 +20,15 @@ import {
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
+  PATH_DASHBOARD_AI_PROVIDERS,
+  PATH_DASHBOARD_AI_PROVIDER_CREATE,
+  PATH_DASHBOARD_AI_PROVIDER_UPDATE,
+  PATH_DASHBOARD_AI_PROVIDER_DELETE,
+  PATH_DASHBOARD_AI_CREDENTIAL_SET,
+  PATH_DASHBOARD_AI_CREDENTIAL_DELETE,
+  PATH_DASHBOARD_AI_MODEL_CREATE,
+  PATH_DASHBOARD_AI_POLICY_SET,
+  PATH_DASHBOARD_AI_ACCESS_SET,
 } from './dashboard-gateway-backend.ts';
 import {
   isResetConfirmationValid,
@@ -349,4 +358,192 @@ test('relay list and lifecycle commands use the relay paths', async () => {
 
   await backend.retryRelayAttachment('r1');
   assert.equal(calls[3].path, PATH_DASHBOARD_RELAY_RETRY);
+});
+
+test('AI path constants match the gateway contract', () => {
+  assert.equal(PATH_DASHBOARD_AI_PROVIDERS, '/api/v1/extensibility/dashboard/ai/providers');
+  assert.equal(PATH_DASHBOARD_AI_PROVIDER_CREATE, '/api/v1/extensibility/dashboard/ai/providers/create');
+  assert.equal(PATH_DASHBOARD_AI_PROVIDER_UPDATE, '/api/v1/extensibility/dashboard/ai/providers/update');
+  assert.equal(PATH_DASHBOARD_AI_PROVIDER_DELETE, '/api/v1/extensibility/dashboard/ai/providers/delete');
+  assert.equal(PATH_DASHBOARD_AI_CREDENTIAL_SET, '/api/v1/extensibility/dashboard/ai/credentials/set');
+  assert.equal(PATH_DASHBOARD_AI_CREDENTIAL_DELETE, '/api/v1/extensibility/dashboard/ai/credentials/delete');
+  assert.equal(PATH_DASHBOARD_AI_MODEL_CREATE, '/api/v1/extensibility/dashboard/ai/models/create');
+  assert.equal(PATH_DASHBOARD_AI_POLICY_SET, '/api/v1/extensibility/dashboard/ai/policy/set');
+  assert.equal(PATH_DASHBOARD_AI_ACCESS_SET, '/api/v1/extensibility/dashboard/ai/access/set');
+});
+
+test('AI create provider posts snake_case CreateProviderRequest and unwraps data', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { provider: { id: 'p-new' } } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  const data = await backend.createAIProvider({
+    providerId: 'p-new',
+    displayName: 'New',
+    baseUrl: 'https://example.test/v1',
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].service, 'plugin-gateway');
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].path, PATH_DASHBOARD_AI_PROVIDER_CREATE);
+  assert.deepEqual(calls[0].body, {
+    provider_id: 'p-new',
+    display_name: 'New',
+    base_url: 'https://example.test/v1',
+  });
+  assert.deepEqual(data, { provider: { id: 'p-new' } });
+});
+
+test('AI create provider forwards optional protocol and cli adapter', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: {} },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.createAIProvider({
+    providerId: 'cli-1',
+    displayName: 'CLI',
+    baseUrl: '',
+    protocol: 'claude-cli',
+    cliAdapterId: 'claude',
+  });
+
+  assert.deepEqual(calls[0].body, {
+    provider_id: 'cli-1',
+    display_name: 'CLI',
+    base_url: '',
+    protocol: 'claude-cli',
+    cli_adapter_id: 'claude',
+  });
+});
+
+test('AI update provider only sends provided optional fields', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: {} },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.updateAIProvider({ providerId: 'p1', enabled: false, displayName: 'Renamed' });
+  assert.deepEqual(calls[0].body, {
+    provider_id: 'p1',
+    display_name: 'Renamed',
+    enabled: false,
+  });
+
+  await backend.updateAIProvider({ providerId: 'p1', version: 3, baseUrl: 'https://x/v1' });
+  assert.deepEqual(calls[1].body, {
+    provider_id: 'p1',
+    version: 3,
+    base_url: 'https://x/v1',
+  });
+});
+
+test('AI provider and credential deletes post only provider_id', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { deleted: true } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.deleteAIProvider('p1');
+  await backend.deleteAICredential('p1');
+
+  assert.equal(calls[0].path, PATH_DASHBOARD_AI_PROVIDER_DELETE);
+  assert.deepEqual(calls[0].body, { provider_id: 'p1' });
+  assert.equal(calls[1].path, PATH_DASHBOARD_AI_CREDENTIAL_DELETE);
+  assert.deepEqual(calls[1].body, { provider_id: 'p1' });
+});
+
+test('AI set credential posts provider_id and api_key', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { status: { status: 'configured' } } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.setAICredential({ providerId: 'p1', apiKey: 'sk-secret' });
+
+  assert.equal(calls[0].path, PATH_DASHBOARD_AI_CREDENTIAL_SET);
+  assert.deepEqual(calls[0].body, { provider_id: 'p1', api_key: 'sk-secret' });
+});
+
+test('AI create model posts model_id, context_window and enabled', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { model: { id: 'm1' } } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.createAIModel({
+    providerId: 'p1',
+    modelId: 'gpt-4o',
+    displayName: 'GPT 4o',
+    contextWindow: 128000,
+    enabled: true,
+  });
+
+  assert.equal(calls[0].path, PATH_DASHBOARD_AI_MODEL_CREATE);
+  assert.deepEqual(calls[0].body, {
+    provider_id: 'p1',
+    model_id: 'gpt-4o',
+    display_name: 'GPT 4o',
+    context_window: 128000,
+    enabled: true,
+  });
+});
+
+test('AI create model omits unset context window and enabled fields', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: {} },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.createAIModel({ providerId: 'p1', modelId: 'm1', displayName: 'M1' });
+
+  assert.deepEqual(calls[0].body, {
+    provider_id: 'p1',
+    model_id: 'm1',
+    display_name: 'M1',
+  });
+});
+
+test('AI policy and access commands post their snake_case bodies', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: {} },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await backend.setAIProviderPolicy({ personalProvidersEnabled: true, revision: 2 });
+  assert.equal(calls[0].path, PATH_DASHBOARD_AI_POLICY_SET);
+  assert.deepEqual(calls[0].body, { personal_providers_enabled: true, revision: 2 });
+
+  await backend.setAIProviderAccess({
+    providerId: 'p1',
+    grants: [{ principal: { type: 'actor' }, effect: 'allow' }],
+  });
+  assert.equal(calls[1].path, PATH_DASHBOARD_AI_ACCESS_SET);
+  assert.deepEqual(calls[1].body, {
+    provider_id: 'p1',
+    grants: [{ principal: { type: 'actor' }, effect: 'allow' }],
+  });
+});
+
+test('AI write commands reject denied envelopes with the server reason', async () => {
+  const { transport } = postTransport(() => ({
+    status: 403,
+    body: { allowed: false, code: 'forbidden', reason: 'manage capability required' },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await assert.rejects(
+    () => backend.createAIModel({ providerId: 'p1', modelId: 'm1', displayName: 'M1' }),
+    /manage capability required/,
+  );
 });

@@ -21,6 +21,7 @@ import {
   projectFederations,
   projectMemberStations,
   projectAIProviders,
+  parseContextWindow,
   projectOSSBuckets,
   projectOSSUsage,
   projectOSSAudit,
@@ -609,6 +610,18 @@ test('projectAIProviders maps models and credential status', () => {
   assert.equal(providers[0].modelCount, 2);
   assert.equal(providers[0].models[1].id, 'legacy-model');
   assert.equal(projectAIProviders({}).length, 0);
+});
+
+test('parseContextWindow fails safe for the create-model editor', () => {
+  assert.equal(parseContextWindow(''), 0);
+  assert.equal(parseContextWindow('   '), 0);
+  assert.equal(parseContextWindow('128000'), 128000);
+  assert.equal(parseContextWindow(' 32768 '), 32768);
+  assert.equal(parseContextWindow('128000.9'), 128000);
+  assert.equal(parseContextWindow('0'), 0);
+  assert.equal(parseContextWindow('-1'), 0);
+  assert.equal(parseContextWindow('abc'), 0);
+  assert.equal(parseContextWindow('NaN'), 0);
 });
 
 test('projectOSSBuckets maps storage fields', () => {

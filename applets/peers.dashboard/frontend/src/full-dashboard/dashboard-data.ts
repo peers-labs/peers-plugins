@@ -86,6 +86,14 @@ export interface DashboardBackend {
   leaveFederation(federationId: string): Promise<unknown>;
   deleteFederation(federationId: string): Promise<unknown>;
   listAIProviders(): Promise<unknown>;
+  createAIProvider(request: AIProviderCreateRequest): Promise<unknown>;
+  updateAIProvider(request: AIProviderUpdateRequest): Promise<unknown>;
+  deleteAIProvider(providerId: string): Promise<unknown>;
+  setAICredential(request: AICredentialSetRequest): Promise<unknown>;
+  deleteAICredential(providerId: string): Promise<unknown>;
+  createAIModel(request: AIModelCreateRequest): Promise<unknown>;
+  setAIProviderPolicy(request: AIProviderPolicyRequest): Promise<unknown>;
+  setAIProviderAccess(request: AIProviderAccessRequest): Promise<unknown>;
   listOSSBuckets(): Promise<unknown>;
   getOSSUsage(): Promise<unknown>;
   listOSSAudit(page?: number, pageSize?: number): Promise<unknown>;
@@ -302,6 +310,68 @@ export interface AIProviderProjection {
   credentialStatus: string;
   modelCount: number;
   models: Array<{ id: string; name: string }>;
+}
+
+/**
+ * Create-provider form fields, mirrored to the Station
+ * `agentmodel.CreateProviderRequest` snake_case JSON tags. The gateway binds
+ * the body with `encoding/json` directly, so the adapter maps these to
+ * `provider_id` / `display_name` / `base_url`.
+ */
+export interface AIProviderCreateRequest {
+  providerId: string;
+  displayName: string;
+  baseUrl: string;
+  protocol?: string;
+  cliAdapterId?: string;
+}
+
+/**
+ * Partial provider update. Only fields present on this object are sent; the
+ * proto request uses optional pointers so an omitted field keeps its value.
+ */
+export interface AIProviderUpdateRequest {
+  providerId: string;
+  version?: number;
+  displayName?: string;
+  baseUrl?: string;
+  enabled?: boolean;
+}
+
+/**
+ * Credential entry for `SetCredentialRequest`. The dashboard form uses the
+ * simple `api_key` field; richer `credential` / `native_account` variants are
+ * owned by the host control plane.
+ */
+export interface AICredentialSetRequest {
+  providerId: string;
+  apiKey: string;
+}
+
+/** Create-model form fields mirrored to `agentmodel.CreateModelRequest`. */
+export interface AIModelCreateRequest {
+  providerId: string;
+  modelId: string;
+  displayName: string;
+  contextWindow?: number;
+  enabled?: boolean;
+}
+
+/** Policy fields mirrored to `agentmodel.SetProviderPolicyRequest`. */
+export interface AIProviderPolicyRequest {
+  personalProvidersEnabled: boolean;
+  revision?: number;
+}
+
+/**
+ * Access grant set mirrored to `agentmodel.SetProviderAccessRequest`. Grants
+ * stay opaque JSON at this boundary because the applet has no grant editor;
+ * callers pass the same grant objects the policy API accepts.
+ */
+export interface AIProviderAccessRequest {
+  providerId: string;
+  revision?: number;
+  grants: unknown[];
 }
 
 /** OSS bucket row for the OSS route. */
@@ -833,6 +903,19 @@ export function projectAIProviders(input: unknown): AIProviderProjection[] {
     .filter((row) => row.id.length > 0);
 }
 
+/**
+ * Parse the create-model context-window editor field. Blank means "unset"
+ * (zero is omitted from the request); non-numeric, negative or fractional
+ * input collapses to `0` so the UI never sends `NaN` or a negative int32.
+ */
+export function parseContextWindow(value: string): number {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return 0;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.floor(parsed);
+}
+
 /** Project an OSS bucket list envelope (`items`). */
 export function projectOSSBuckets(input: unknown): OSSBucketProjection[] {
   return readItemArray(input)
@@ -1111,6 +1194,22 @@ export const unavailableDashboardBackend: DashboardBackend = {
   deleteFederation: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   listAIProviders: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  createAIProvider: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  updateAIProvider: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  deleteAIProvider: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  setAICredential: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  deleteAICredential: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  createAIModel: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  setAIProviderPolicy: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  setAIProviderAccess: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   listOSSBuckets: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
