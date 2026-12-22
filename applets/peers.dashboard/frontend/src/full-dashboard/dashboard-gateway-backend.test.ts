@@ -8,6 +8,7 @@ import {
   PATH_DASHBOARD_ACTORS,
   PATH_DASHBOARD_ACTOR_REPAIR,
   PATH_DASHBOARD_ACTIVE_SESSIONS,
+  PATH_DASHBOARD_SUBSERVERS,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
@@ -246,4 +247,15 @@ test('getActiveSessions posts the read path and unwraps items', async () => {
   assert.equal(calls[0].method, 'GET');
   assert.equal(calls[0].path, `${PATH_DASHBOARD_ACTIVE_SESSIONS}?limit=25`);
   assert.equal((sessions as unknown[]).length, 1);
+});
+
+test('getSubservers reads the system subservers path and unwraps items', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, items: [{ name: 'chat', type: 'conversation', status: 'running' }] },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+  const items = await backend.getSubservers();
+  assert.equal(calls[0].path, PATH_DASHBOARD_SUBSERVERS);
+  assert.equal((items as unknown[]).length, 1);
 });

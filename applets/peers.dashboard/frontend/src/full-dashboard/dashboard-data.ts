@@ -61,6 +61,7 @@ export interface DashboardBackend {
   listActors(query: ActorListQuery): Promise<unknown>;
   getNodesOverview(): Promise<unknown>;
   getActiveSessions(limit?: number): Promise<unknown>;
+  getSubservers(): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -141,6 +142,13 @@ export interface SessionRowProjection {
   ipAddress: string;
   lastActiveAt: string;
   createdAt: string;
+}
+
+/** Flat row for the ReactLynx Sub-servers route. */
+export interface SubServerRowProjection {
+  name: string;
+  type: string;
+  status: string;
 }
 
 export interface NodeAddressProjection {
@@ -401,6 +409,18 @@ export function projectSessionRows(input: unknown): SessionRowProjection[] {
     }));
 }
 
+/** Project subserver payloads into compact Lynx rows. */
+export function projectSubserverRows(input: unknown): SubServerRowProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      name: asString(entry.name),
+      type: asString(entry.type),
+      status: asString(entry.status),
+    }));
+}
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((item) => asString(item)).filter((item) => item.length > 0);
@@ -502,6 +522,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getNodesOverview: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getActiveSessions: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getSubservers: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

@@ -21,6 +21,8 @@ export const PATH_DASHBOARD_ACTORS = '/api/v1/extensibility/dashboard/actors';
 export const PATH_DASHBOARD_NODES = '/api/v1/extensibility/dashboard/nodes';
 export const PATH_DASHBOARD_ACTIVE_SESSIONS =
   '/api/v1/extensibility/dashboard/sessions/active';
+export const PATH_DASHBOARD_SUBSERVERS =
+  '/api/v1/extensibility/dashboard/system/subservers';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -157,6 +159,10 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
         transport,
         `${PATH_DASHBOARD_ACTIVE_SESSIONS}?limit=${safeLimit}`,
       );
+      return envelope.items ?? [];
+    },
+    async getSubservers() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_SUBSERVERS);
       return envelope.items ?? [];
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {

@@ -73,6 +73,7 @@
         "/api/v1/extensibility/dashboard/actors",
         "/api/v1/extensibility/dashboard/actors/repair",
         "/api/v1/extensibility/dashboard/sessions/active",
+        "/api/v1/extensibility/dashboard/system/subservers",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -101,8 +102,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:b9413ac21e612d1955b016d14454884aae362df0ef7cde418453355e9f13ccb7",
-      "main.web.bundle": "sha256:04287366924af0520bdeb259cef3738cb62327f376866359ab8b5876fbca42ac"
+      "main.lynx.bundle": "sha256:a530453d31e10fbc7fdcb5e6742e19f52ae0ff7c79d1f9cb173f0ceb5622c27c",
+      "main.web.bundle": "sha256:e285919dc2bee4a4ba29b65ae4687f3dc49ed32bfb8d28d2040b5c16727aac63"
     }
   }
 }
