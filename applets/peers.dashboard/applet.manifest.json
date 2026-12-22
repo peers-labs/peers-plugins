@@ -103,8 +103,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:65d051249aa0cb8a62d9d5bf0bfce6fc5ae2df7229fc5faa134a974b36f7ec24",
-      "main.web.bundle": "sha256:6aa08e87ad6e009939bf781dc4e38189054fbb1cad412ab39ff5d0e8b0e80c11"
+      "main.lynx.bundle": "sha256:b1911ffa34edb545eec0c961d605b3faff62983f571ea9493cb07a193cbff22e",
+      "main.web.bundle": "sha256:075ad8fb6d23af8797b2906c09c375c83766dfa4ed1b9dd261a5ae4f858bb2c7"
     }
   }
 }
