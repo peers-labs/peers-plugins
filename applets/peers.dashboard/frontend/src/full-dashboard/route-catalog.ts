@@ -158,7 +158,7 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     primaryApiModules: ['api/accessGates.ts'],
     complexity: 'form',
     lynxUiComponentsNeeded: ['list', 'form', 'input', 'select', 'button', 'dialog'],
-    migrationStatus: 'shell',
+    migrationStatus: 'data-wired',
   },
   {
     id: 'ai',

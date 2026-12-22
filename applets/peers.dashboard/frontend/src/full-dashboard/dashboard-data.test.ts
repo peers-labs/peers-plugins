@@ -15,6 +15,9 @@ import {
   projectFriendChatStats,
   projectRelayAttachments,
   projectRelayMutation,
+  projectAccessPolicy,
+  projectInviteCodes,
+  splitListField,
 } from './dashboard-data.ts';
 
 const EXPECTED_ROUTE_IDS = [
@@ -492,4 +495,43 @@ test('projectRelayMutation reads data envelope', () => {
     relayPeerId: 'r9',
     state: 'deleted',
   });
+});
+
+test('splitListField accepts comma/newline/semicolon separators', () => {
+  assert.deepEqual(splitListField('a@x.com, b@y.com\nc@z.com; d'), [
+    'a@x.com', 'b@y.com', 'c@z.com', 'd',
+  ]);
+  assert.deepEqual(splitListField('  '), []);
+});
+
+test('projectAccessPolicy maps snake_case and defaults mode to open', () => {
+  const policy = projectAccessPolicy({
+    mode: 'invite_only',
+    allowed_emails: ['a@x.com'],
+    allowed_usernames: ['alice'],
+    allowed_actor_ptids: ['ptid:1'],
+    enabled_gates: ['invite_code'],
+    self_service_invite: true,
+    device_approval_enabled: false,
+    device_approval_max_devices: '3',
+    updated_by: 'admin',
+  });
+  assert.equal(policy.mode, 'invite_only');
+  assert.deepEqual(policy.allowedEmails, ['a@x.com']);
+  assert.equal(policy.selfServiceInvite, true);
+  assert.equal(policy.deviceApprovalMaxDevices, 3);
+  assert.equal(projectAccessPolicy({}).mode, 'open');
+});
+
+test('projectInviteCodes maps rows and drops empty entries', () => {
+  const codes = projectInviteCodes({
+    items: [
+      { id: 'ic1', code: 'INV1', max_uses: 5, used_count: 2, revoked: false },
+      { code: '', id: '' },
+    ],
+  });
+  assert.equal(codes.length, 1);
+  assert.equal(codes[0].code, 'INV1');
+  assert.equal(codes[0].maxUses, 5);
+  assert.equal(codes[0].usedCount, 2);
 });

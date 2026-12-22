@@ -40,6 +40,14 @@ export const PATH_DASHBOARD_RELAY_DELETE =
   '/api/v1/extensibility/dashboard/relay/attachments/delete';
 export const PATH_DASHBOARD_RELAY_RETRY =
   '/api/v1/extensibility/dashboard/relay/attachments/retry';
+export const PATH_DASHBOARD_ACCESS_POLICY =
+  '/api/v1/extensibility/dashboard/access-gates/policy';
+export const PATH_DASHBOARD_INVITE_CODES =
+  '/api/v1/extensibility/dashboard/access-gates/invite-codes';
+export const PATH_DASHBOARD_INVITE_CODE_CREATE =
+  '/api/v1/extensibility/dashboard/access-gates/invite-codes/create';
+export const PATH_DASHBOARD_INVITE_CODE_REVOKE =
+  '/api/v1/extensibility/dashboard/access-gates/invite-codes/revoke';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -223,6 +231,43 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
         relay_peer_id: relayPeerId,
       });
       return projectRelayMutation(envelope.data);
+    },
+    async getAccessPolicy() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_ACCESS_POLICY);
+      return envelope.data ?? {};
+    },
+    async updateAccessPolicy(input) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACCESS_POLICY, {
+        mode: input.mode,
+        allowed_emails: input.allowedEmails,
+        allowed_usernames: input.allowedUsernames,
+        allowed_actor_ptids: input.allowedActorPtids,
+        self_service_invite: input.selfServiceInvite,
+        device_approval_enabled: input.deviceApprovalEnabled,
+        device_approval_max_devices: input.deviceApprovalMaxDevices,
+      });
+      return envelope.data ?? {};
+    },
+    async listInviteCodes(includeRevoked = false) {
+      const suffix = includeRevoked ? '?include_revoked=1' : '';
+      const envelope = await getDashboardEnvelope(
+        transport,
+        `${PATH_DASHBOARD_INVITE_CODES}${suffix}`,
+      );
+      return envelope.items ?? [];
+    },
+    async createInviteCode(request) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_INVITE_CODE_CREATE, {
+        ...(request.code ? { code: request.code } : {}),
+        ...(request.note ? { note: request.note } : {}),
+        ...(request.maxUses !== undefined ? { max_uses: request.maxUses } : {}),
+        ...(request.expiresAt ? { expires_at: request.expiresAt } : {}),
+      });
+      return envelope.data ?? {};
+    },
+    async revokeInviteCode(id: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_INVITE_CODE_REVOKE, { id });
+      return envelope.data ?? {};
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACTOR_REPAIR, {

@@ -70,7 +70,20 @@ export interface DashboardBackend {
   importRelayAttachment(invitation: unknown): Promise<RelayMutationResult>;
   deleteRelayAttachment(relayPeerId: string): Promise<RelayMutationResult>;
   retryRelayAttachment(relayPeerId: string): Promise<RelayMutationResult>;
+  getAccessPolicy(): Promise<unknown>;
+  updateAccessPolicy(input: AccessPolicyInput): Promise<unknown>;
+  listInviteCodes(includeRevoked?: boolean): Promise<unknown>;
+  createInviteCode(request: InviteCodeCreateRequest): Promise<unknown>;
+  revokeInviteCode(id: string): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
+}
+
+/** Create-invite-code request fields. */
+export interface InviteCodeCreateRequest {
+  code?: string;
+  note?: string;
+  maxUses?: number;
+  expiresAt?: string;
 }
 
 export interface OverviewProjection {
@@ -179,6 +192,44 @@ export interface RelayAttachmentProjection {
 export interface RelayMutationResult {
   relayPeerId: string;
   state: string;
+}
+
+/** Access policy projection for the Access Gates route. */
+export interface AccessPolicyProjection {
+  mode: string;
+  allowedEmails: string[];
+  allowedUsernames: string[];
+  allowedActorPtids: string[];
+  enabledGates: string[];
+  selfServiceInvite: boolean;
+  deviceApprovalEnabled: boolean;
+  deviceApprovalMaxDevices: number;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+/** Invite-code row projection. */
+export interface InviteCodeProjection {
+  id: string;
+  code: string;
+  note: string;
+  maxUses: number;
+  usedCount: number;
+  revoked: boolean;
+  createdBy: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/** Editable policy form fields. */
+export interface AccessPolicyInput {
+  mode: string;
+  allowedEmails: string[];
+  allowedUsernames: string[];
+  allowedActorPtids: string[];
+  selfServiceInvite: boolean;
+  deviceApprovalEnabled: boolean;
+  deviceApprovalMaxDevices: number;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -534,6 +585,50 @@ export function projectRelayMutation(input: unknown): RelayMutationResult {
   };
 }
 
+/** Split a comma/newline/whitespace-separated editor field into a list. */
+export function splitListField(value: string): string[] {
+  return value
+    .split(/[\n,;]+/)
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+/** Project the access policy `data` object. */
+export function projectAccessPolicy(input: unknown): AccessPolicyProjection {
+  const root = asRecord(input) ?? {};
+  return {
+    mode: asString(root.mode) || 'open',
+    allowedEmails: asStringArray(root.allowed_emails ?? root.allowedEmails),
+    allowedUsernames: asStringArray(root.allowed_usernames ?? root.allowedUsernames),
+    allowedActorPtids: asStringArray(root.allowed_actor_ptids ?? root.allowedActorPtids),
+    enabledGates: asStringArray(root.enabled_gates ?? root.enabledGates),
+    selfServiceInvite: root.self_service_invite === true,
+    deviceApprovalEnabled: root.device_approval_enabled === true,
+    deviceApprovalMaxDevices: asCount(root.device_approval_max_devices),
+    updatedBy: asString(root.updated_by ?? root.updatedBy),
+    updatedAt: asString(root.updated_at ?? root.updatedAt),
+  };
+}
+
+/** Project an invite-code list envelope (`items`). */
+export function projectInviteCodes(input: unknown): InviteCodeProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      id: asString(entry.id),
+      code: asString(entry.code),
+      note: asString(entry.note),
+      maxUses: asCount(entry.max_uses ?? entry.maxUses),
+      usedCount: asCount(entry.used_count ?? entry.usedCount),
+      revoked: entry.revoked === true,
+      createdBy: asString(entry.created_by ?? entry.createdBy),
+      createdAt: asString(entry.created_at ?? entry.createdAt),
+      expiresAt: asString(entry.expires_at ?? entry.expiresAt),
+    }))
+    .filter((row) => row.id.length > 0 || row.code.length > 0);
+}
+
 /** Project global active-session payloads into compact Lynx rows. */
 export function projectSessionRows(input: unknown): SessionRowProjection[] {
   return readItemArray(input)
@@ -734,6 +829,16 @@ export const unavailableDashboardBackend: DashboardBackend = {
   deleteRelayAttachment: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   retryRelayAttachment: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getAccessPolicy: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  updateAccessPolicy: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listInviteCodes: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  createInviteCode: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  revokeInviteCode: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
