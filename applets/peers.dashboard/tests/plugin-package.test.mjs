@@ -35,20 +35,31 @@ test('migration inventories and runtime bundles are present', () => {
     'docs/README.md',
     'main.lynx.bundle',
     'main.web.bundle',
-    'web/migration-manifest.json',
+    'frontend/src/full-dashboard/route-catalog.ts',
     'service/backend-migration-manifest.json',
     'service/station-bundled/dashboard/subserver.go',
   ]) {
     assert.ok(existsSync(path.join(pluginRoot, relativePath)), `missing ${relativePath}`);
   }
 
-  const web = readJson('web/migration-manifest.json');
+  const routeCatalog = readFileSync(
+    path.join(pluginRoot, 'frontend/src/full-dashboard/route-catalog.ts'),
+    'utf8',
+  );
+  assert.equal((routeCatalog.match(/migrationStatus:\s*'data-wired'/g) ?? []).length, 15);
+  assert.equal((routeCatalog.match(/migrationStatus:\s*'shell'/g) ?? []).length, 0);
+
   const backend = readJson('service/backend-migration-manifest.json');
-  assert.equal(web.schema, 'peers.dashboard.web-migration/v1');
-  assert.ok(web.pages.length >= 15);
-  assert.ok(web.apiModules.length >= 15);
   assert.equal(backend.schema, 'peers.dashboard.backend-migration/v1');
   assert.equal(backend.status, 'SOURCE_IMPORTED_STATION_MODULE_STILL_AUTHORITATIVE');
+});
+
+test('legacy React web migration tree is absent', () => {
+  assert.ok(!existsSync(path.join(pluginRoot, 'web')), 'applet-only dashboard must not ship the legacy web/ tree');
+  assert.ok(
+    !existsSync(path.join(pluginRoot, 'scripts/link-local-ui.mjs')),
+    'legacy web linker must be removed with web/',
+  );
 });
 
 test('integrity table matches promoted bundles byte-for-byte', () => {

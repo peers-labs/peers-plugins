@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 /**
- * Repeatable verification for the peers.dashboard migration slice.
+ * Repeatable verification for the peers.dashboard applet-only parity gate.
  *
- * This gate intentionally stays zero-dependency. It verifies package-owned
- * manifests and integrity hashes, migration inventory files, and the framework-
- * agnostic Lynx gateway tests. Full Web build and Station Go tests are owned by
- * their source workspaces until the cross-repo dependency/module strategy is
- * settled; pass --with-web-build and PEERS_SOCIAL_ROOT to opt into those checks.
+ * The legacy React + Ant Design migration copy under web/ has been removed:
+ * the ReactLynx applet under frontend/ is the only shipped Dashboard form.
+ * The default run is zero-dependency and verifies plugin/applet identity, the
+ * service backend inventory, integrity hashes, the 15 data-wired Lynx routes,
+ * the frontend node:test suite, and the package contract tests.
+ *
+ * Optional cross-repo Go checks (--with-source-go-test, --with-source-parity)
+ * resolve <root>/apps/station/app from PEERS_TOUCH_ROOT (a peers-touch or
+ * peers-android worktree), falling back to the legacy PEERS_SOCIAL_ROOT.
+ * Other optional flags still target a peers-social worktree via
+ * PEERS_SOCIAL_ROOT.
  */
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -18,7 +24,14 @@ import { spawnSync } from 'node:child_process';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const pluginRoot = path.resolve(scriptDir, '..');
 const repoRoot = path.resolve(pluginRoot, '..', '..');
+const touchRoot = process.env.PEERS_TOUCH_ROOT ? path.resolve(process.env.PEERS_TOUCH_ROOT) : '';
 const socialRoot = process.env.PEERS_SOCIAL_ROOT ? path.resolve(process.env.PEERS_SOCIAL_ROOT) : '';
+// Go source authority for --with-source-go-test/--with-source-parity:
+// PEERS_TOUCH_ROOT (peers-touch or peers-android worktree) wins, then the
+// legacy PEERS_SOCIAL_ROOT contract. Both layouts put the Go module at
+// <root>/apps/station/app.
+const goSourceRoot = touchRoot || socialRoot;
+const stationGoModuleRoot = goSourceRoot ? path.join(goSourceRoot, 'apps', 'station', 'app') : '';
 const args = new Set(process.argv.slice(2));
 const failures = [];
 const passes = [];
@@ -53,25 +66,32 @@ function sha256(relativePath) {
 
 const pluginManifest = readJson('plugin.json');
 const appletManifest = readJson('applet.manifest.json');
-const webManifest = readJson('web/migration-manifest.json');
 const backendManifest = readJson('service/backend-migration-manifest.json');
 
 check('plugin.json identity', pluginManifest?.id === 'peers.dashboard' && pluginManifest?.type === 'applet');
 check('applet.manifest identity', appletManifest?.id === 'peers.dashboard');
-check('web migration manifest', webManifest?.schema === 'peers.dashboard.web-migration/v1'
-  && Array.isArray(webManifest.pages) && webManifest.pages.length === 15
-  && Array.isArray(webManifest.apiModules) && webManifest.apiModules.length === 15,
-`pages=${webManifest?.pages?.length ?? 0}, apiModules=${webManifest?.apiModules?.length ?? 0}`);
 check('backend migration manifest', backendManifest?.schema === 'peers.dashboard.backend-migration/v1'
   && backendManifest.status === 'SOURCE_IMPORTED_STATION_MODULE_STILL_AUTHORITATIVE');
 
+// The ReactLynx route catalog is the sole dashboard migration ledger. Read it
+// as text so this zero-dependency gate does not need a TypeScript loader.
+const routeCatalogRelative = 'frontend/src/full-dashboard/route-catalog.ts';
+let routeCatalog = '';
+try {
+  routeCatalog = readFileSync(path.join(pluginRoot, routeCatalogRelative), 'utf8');
+} catch (error) {
+  failures.push({ name: `read ${routeCatalogRelative}`, detail: String(error?.message ?? error) });
+}
+const dataWiredCount = (routeCatalog.match(/migrationStatus:\s*'data-wired'/g) ?? []).length;
+const shellCount = (routeCatalog.match(/migrationStatus:\s*'shell'/g) ?? []).length;
+const routeIdCount = (routeCatalog.match(/^\s{4}id:\s*'/gm) ?? []).length;
+check(
+  '15 Lynx routes data-wired and zero shell routes',
+  routeCatalog.length > 0 && dataWiredCount === 15 && shellCount === 0 && routeIdCount === 15,
+  `data-wired=${dataWiredCount}, shell=${shellCount}, route ids=${routeIdCount}`,
+);
+
 for (const relativePath of [
-  'web/MIGRATION.md',
-  'web/package.json',
-  'web/vite.config.ts',
-  'web/src/i18n.ts',
-  'web/src/locales/en/dashboard.json',
-  'web/src/locales/zh-CN/dashboard.json',
   'service/README.md',
   'service/station-bundled/dashboard/subserver.go',
   'service/station-bundled/dashboard/handler.go',
@@ -105,77 +125,15 @@ if (packageTest.status !== 0) {
   console.error(packageTest.stderr);
 }
 
-if (args.has('--with-web-build')) {
-  const webBuild = spawnSync('pnpm', ['build'], {
-    cwd: path.join(pluginRoot, 'web'),
-    stdio: 'inherit',
-  });
-  check('migrated React Web production build', webBuild.status === 0);
-}
-
-const stationGoModuleRoot = socialRoot ? path.join(socialRoot, 'apps', 'station', 'app') : '';
-
 if (args.has('--with-source-go-test')) {
   if (!stationGoModuleRoot || !existsSync(path.join(stationGoModuleRoot, 'go.mod'))) {
-    check('source Station dashboard Go tests', false, 'Set PEERS_SOCIAL_ROOT to peers-social worktree');
+    check('source Station dashboard Go tests', false, 'Set PEERS_TOUCH_ROOT (peers-touch/peers-android) or PEERS_SOCIAL_ROOT to a worktree containing apps/station/app/go.mod');
   } else {
     const goTest = spawnSync('go', ['test', './subserver/dashboard/...'], {
       cwd: stationGoModuleRoot,
       stdio: 'inherit',
     });
     check('source Station dashboard Go tests', goTest.status === 0);
-  }
-}
-
-if (args.has('--with-station-embed')) {
-  const stationDashboardRoot = stationGoModuleRoot
-    ? path.join(stationGoModuleRoot, 'subserver', 'dashboard')
-    : '';
-  const stationWebRoot = path.join(stationDashboardRoot, 'web');
-  const stationWebDist = path.join(stationWebRoot, 'dist');
-  if (!stationGoModuleRoot || !existsSync(path.join(stationGoModuleRoot, 'go.mod'))
-    || !existsSync(path.join(stationDashboardRoot, 'embed.go'))) {
-    check('plugin web artifact embeds in Station Dashboard Go package', false, 'Set PEERS_SOCIAL_ROOT to peers-social worktree');
-  } else {
-    const backupRoot = mkdtempSync(path.join(os.tmpdir(), 'peers-dashboard-station-dist-'));
-    const backupDist = path.join(backupRoot, 'dist');
-    const hadTrackedDist = existsSync(stationWebDist);
-    if (hadTrackedDist) {
-      cpSync(stationWebDist, backupDist, { recursive: true });
-    }
-    let buildPassed = false;
-    let embedPassed = false;
-    try {
-      const embeddedBuild = spawnSync('pnpm', ['build'], {
-        cwd: path.join(pluginRoot, 'web'),
-        stdio: 'inherit',
-        env: { ...process.env, PEERS_DASHBOARD_WEB_BASE: '/dashboard/' },
-      });
-      buildPassed = embeddedBuild.status === 0;
-      if (buildPassed) {
-        rmSync(stationWebDist, { recursive: true, force: true });
-        cpSync(path.join(pluginRoot, 'web', 'dist'), stationWebDist, { recursive: true });
-        const embedTest = spawnSync('go', ['test', '-count=1', './subserver/dashboard'], {
-          cwd: stationGoModuleRoot,
-          stdio: 'inherit',
-        });
-        embedPassed = embedTest.status === 0;
-      }
-    } finally {
-      rmSync(stationWebDist, { recursive: true, force: true });
-      if (hadTrackedDist) {
-        cpSync(backupDist, stationWebDist, { recursive: true });
-      }
-      rmSync(backupRoot, { recursive: true, force: true });
-    }
-    check('Station-base plugin web production build', buildPassed, 'base=/dashboard/ for go:embed serving');
-    check(
-      'plugin web artifact embeds in Station Dashboard Go package',
-      buildPassed && embedPassed,
-      buildPassed
-        ? 'go:embed web/dist compiled by authoritative Station module; tracked dist restored'
-        : 'Skipped because Station-base web build failed',
-    );
   }
 }
 
@@ -214,12 +172,15 @@ if (args.has('--with-source-parity')) {
   if (!existsSync(sourceParityScript)) {
     check('Go snapshot source parity', false, 'verify-source-parity.mjs is missing');
   } else {
+    const parityEnv = { ...process.env };
+    if (touchRoot) parityEnv.PEERS_TOUCH_ROOT = touchRoot;
+    if (socialRoot) parityEnv.PEERS_SOCIAL_ROOT = socialRoot;
     const parity = spawnSync(process.execPath, [sourceParityScript], {
       cwd: repoRoot,
       encoding: 'utf8',
-      env: { ...process.env, PEERS_SOCIAL_ROOT: socialRoot || process.env.PEERS_SOCIAL_ROOT },
+      env: parityEnv,
     });
-    let detail = 'authoritative peers-social Dashboard Go tree matches the imported snapshot';
+    let detail = 'authoritative Station Dashboard Go tree matches the imported snapshot';
     if (parity.status !== 0) {
       try {
         detail = JSON.parse(parity.stdout || parity.stderr).modified?.join(', ') || 'parity differences found';

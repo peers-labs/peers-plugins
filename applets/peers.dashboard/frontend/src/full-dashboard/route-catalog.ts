@@ -1,13 +1,14 @@
 /**
- * Route catalog for the ReactLynx rewrite of the Station Dashboard.
+ * Route catalog for the ReactLynx Dashboard.
  *
  * The catalog is the single migration ledger shared by the Lynx navigation,
  * the migration-slice panels, and node:test. It is metadata only: no React
  * DOM page code is imported or copied into the Lynx bundle.
  *
- * `sourcePage` and `primaryApiModules` point at the authoritative React web
- * sources under `applets/peers.dashboard/web/src`; later slices port their
- * behaviour into Lynx components and Station-backed adapters.
+ * `sourcePage` and `primaryApiModules` preserve the original Station React
+ * Web source paths as migration provenance. The legacy in-plugin `web/` copy
+ * was removed; the authoritative Station web tree was deleted as well, so these
+ * strings are historical references, not files resolved at build time.
  */
 
 export type DashboardRouteComplexity = 'simple' | 'table' | 'form' | 'chart' | 'mixed';
@@ -15,13 +16,13 @@ export type DashboardRouteComplexity = 'simple' | 'table' | 'form' | 'chart' | '
 export type DashboardMigrationStatus = 'shell' | 'data-wired' | 'pending';
 
 export interface DashboardRouteEntry {
-  /** Stable route id; matches web `PAGES` values and the hash route. */
+  /** Stable route id; matches the original Web `PAGES` values and the hash route. */
   id: string;
   englishLabel: string;
   chineseLabel: string;
-  /** Authoritative React web page entry, relative to `web/src`. */
+  /** Original React web page entry path as migration provenance (not resolved locally). */
   sourcePage: string;
-  /** Primary `web/src/api` modules feeding the page, relative to `web/src`. */
+  /** Primary original `web/src/api` modules feeding the page, as migration provenance. */
   primaryApiModules: readonly string[];
   complexity: DashboardRouteComplexity;
   /** Lynx native elements or @lynx-js/lynx-ui components the port needs. */

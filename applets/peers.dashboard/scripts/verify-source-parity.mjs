@@ -14,10 +14,22 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const pluginRoot = path.resolve(scriptDir, '..');
-const socialRoot = path.resolve(
-  process.env.PEERS_SOCIAL_ROOT ?? path.join(pluginRoot, '..', '..', '..', 'peers-social'),
-);
-const sourceDir = path.join(socialRoot, 'apps', 'station', 'app', 'subserver', 'dashboard');
+const containerRoot = path.resolve(pluginRoot, '..', '..', '..');
+
+function resolveSourceRoot() {
+  if (process.env.PEERS_TOUCH_ROOT) return path.resolve(process.env.PEERS_TOUCH_ROOT);
+  if (process.env.PEERS_SOCIAL_ROOT) return path.resolve(process.env.PEERS_SOCIAL_ROOT);
+  // Default sibling worktrees, preferring the peers-touch/peers-android layout
+  // that carries apps/station/app/go.mod, then the legacy peers-social checkout.
+  for (const name of ['peers-touch', 'peers-android', 'peers-social']) {
+    const candidate = path.join(containerRoot, name);
+    if (existsSync(path.join(candidate, 'apps', 'station', 'app', 'go.mod'))) return candidate;
+  }
+  return path.join(containerRoot, 'peers-social');
+}
+
+const sourceRoot = resolveSourceRoot();
+const sourceDir = path.join(sourceRoot, 'apps', 'station', 'app', 'subserver', 'dashboard');
 const importedDir = path.join(pluginRoot, 'service', 'station-bundled', 'dashboard');
 
 function walk(root) {

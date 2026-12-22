@@ -20,7 +20,7 @@
     "rewroteImports": false,
     "preservedPackageNames": true,
     "excluded": [
-      "web/ (前端，已单独迁入 applets/peers.dashboard/web)",
+      "web/ (导入时前端曾单独迁入 applets/peers.dashboard/web 作为 React/antd 副本；该目录后已删除，ReactLynx applet 的 frontend/ 是唯一 Dashboard 形态)",
       "**/dist",
       "**/node_modules",
       ".DS_Store",
@@ -1546,7 +1546,7 @@
     "新增 stationadapter：实现 server.Subserver（当前 subserver.go 的 Init/Start/Stop/Handlers 生命周期），把对 agentservice/providerplugin/federation/native relay/native federation/accessgate/registry/store 的直接依赖收敛为适配器与端口注入",
     "新增 standalone 形态：自带 go.mod 或独立 module 边界、配置加载（sub_dashboard.yml.example 对应的 Config）、DB 初始化与最小 main，使 Dashboard 可脱离 Station 主程序构建运行",
     "Station 主程序 apps/station/app/main.go 改为只挂载 stationadapter（WithSubServer(\"dashboard\", stationadapter.New...)），删除/迁出 subserver/dashboard 内的实现归属，保留 clusterreadiness.SharedPostgres(\"dashboard\") 探针",
-    "前端构建产物与 go:embed 关系重划：web/ 已迁入 applets/peers.dashboard/web，需要在 transport 或 stationadapter 定义 embed 资产来源（构建期拷贝/独立 embed 包），消除当前 embed.go 对同目录 web/dist 的硬耦合",
+    "前端产物与 go:embed 关系重划：原 applets/peers.dashboard/web React 副本已删除，权威 Station 的 subserver/dashboard/web 与 embed.go 也已移除；需要在 transport 或 stationadapter 定义新的前端资产来源（ReactLynx main.web.bundle 的构建期拷贝/独立 embed 资产包或纯 BFF 形态），消除旧 embed.go 对同目录 web/dist 的硬耦合",
     "在 peers-plugins 建立 Go module 或明确 vendor/替换策略后，为快照补齐独立 go test 基线与 CI；在此之前以 peers-social Station module 内 go test 为唯一权威验证",
     "迁移期间保持 package 名与 import 路径不改；搬迁提交同时更新 README/manifest 的 sourceCommit 与 verification 字段"
   ]

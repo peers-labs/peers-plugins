@@ -26,17 +26,17 @@ The Host bridge resolves the active Station, injects the delegated bearer, and e
 
 The classic management DTOs and request bodies are encoded in `../frontend/src/dashboard-gateway.ts`; the Dashboard read DTOs/projections are in `../frontend/src/full-dashboard/dashboard-gateway-backend.ts` and `../frontend/src/full-dashboard/dashboard-data.ts`, with Node tests beside each module.
 
-## 2. Full React Dashboard API
+## 2. Legacy Dashboard HTTP API
 
-The migrated React source still uses the legacy Dashboard API prefix served by the Station Dashboard subserver:
+The Station Dashboard subserver still exposes the legacy Dashboard API prefix consumed historically by the React Web client:
 
 - Browser routes: hash routes under the Dashboard shell.
 - HTTP API prefix: `/dashboard/api`.
 - Authentication: Dashboard-specific session JWT stored by the Web client.
 - Backend source: `../service/station-bundled/dashboard/`.
-- Authoritative runtime source during migration: `peers-social/apps/station/app/subserver/dashboard`.
+- Authoritative runtime source: the Station module in the peers-touch/peers-android or peers-social worktree (`apps/station/app/subserver/dashboard`).
 
-The complete route inventory is recorded in `../web/migration-manifest.json` and `../service/backend-migration-manifest.json`.
+The legacy React Web client has been removed; the ReactLynx applet is the only shipped Dashboard form and calls the Station-resolved `plugin-gateway` surface above. The complete 15-route inventory and statuses live in `../frontend/src/full-dashboard/route-catalog.ts`; the backend route/table/port inventory is in `../service/backend-migration-manifest.json`.
 
 ## Target official applet contract
 

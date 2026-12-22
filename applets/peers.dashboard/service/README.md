@@ -22,7 +22,7 @@
 | `infrastructure/` | 10 | 3481 | 3 | 26 |
 | **合计** | **42** | **11793** | **13** | **90** |
 
-排除项：`web/`（前端已在搬迁第一阶段单独迁入 `applets/peers.dashboard/web`）、任何 `dist/`、`node_modules/`、`.DS_Store` 与临时文件。源目录 `web/dist` 内是已构建的前端产物（含 KaTeX 字体与带 hash 的 JS/CSS），不属于后端源码。
+排除项：`web/`（搬迁第一阶段曾单独迁入 `applets/peers.dashboard/web` 作为 React/antd 迁移副本；该目录后续已整体删除，ReactLynx `frontend/` 是唯一 Dashboard 形态）、任何 `dist/`、`node_modules/`、`.DS_Store` 与临时文件。源目录 `web/dist` 内是已构建的前端产物（含 KaTeX 字体与带 hash 的 JS/CSS），不属于后端源码。
 
 ## 当前权威构建与挂载位置（仍在 peers-social）
 
