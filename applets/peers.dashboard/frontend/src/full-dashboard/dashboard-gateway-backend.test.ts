@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { GatewayTransport } from '../dashboard-gateway.ts';
+import type { GatewayTransport, GatewayRequestOptions } from '../dashboard-gateway.ts';
 import {
   buildActorsPath,
   createGatewayDashboardBackend,
   PATH_DASHBOARD_ACTORS,
+  PATH_DASHBOARD_ACTOR_REPAIR,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
 } from './dashboard-gateway-backend.ts';
+import {
+  isResetConfirmationValid,
+  maintenanceRemovedTotal,
+  projectMaintenanceResult,
+  RESET_IDENTITY_CONFIRM_TOKEN,
+} from './dashboard-data.ts';
 
 function transportWith(handler: (path: string) => { status: number; body: unknown }): GatewayTransport {
   return {
@@ -108,4 +115,116 @@ test('gateway dashboard backend getNodesOverview unwraps data envelope', async (
 
   assert.deepEqual(await backend.getNodesOverview(), nodes);
   assert.deepEqual(requestedPaths, [PATH_DASHBOARD_NODES]);
+});
+
+function postTransport(
+  respond: (options: GatewayRequestOptions) => { status: number; body: unknown },
+): { transport: GatewayTransport; calls: GatewayRequestOptions[] } {
+  const calls: GatewayRequestOptions[] = [];
+  return {
+    calls,
+    transport: {
+      async request(options) {
+        calls.push(options);
+        return respond(options);
+      },
+    },
+  };
+}
+
+test('repairActor posts the repair tier without a confirm token and projects counts', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: {
+      allowed: true,
+      data: {
+        ptid: 'ptid:bob',
+        operation: 'repair-verification',
+        identity_reset: false,
+        counts: { devices: 2, sessions: 3, link_offers: 1 },
+      },
+    },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  const result = await backend.repairActor({
+    ptid: 'ptid:bob',
+    operation: 'repair-verification',
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].path, PATH_DASHBOARD_ACTOR_REPAIR);
+  assert.deepEqual(calls[0].body, { ptid: 'ptid:bob', operation: 'repair-verification' });
+  assert.equal(result.identityReset, false);
+  assert.equal(result.counts.devices, 2);
+  assert.equal(result.counts.sessions, 3);
+  assert.equal(result.counts.linkOffers, 1);
+  assert.equal(maintenanceRemovedTotal(result), 6);
+});
+
+test('repairActor forwards the reset confirmation token', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: {
+      allowed: true,
+      data: {
+        ptid: 'ptid:bob',
+        operation: 'reset-identity-keys',
+        identity_reset: true,
+        counts: { identity_keys: 1, signing_keys: 1 },
+      },
+    },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  const result = await backend.repairActor({
+    ptid: 'ptid:bob',
+    operation: 'reset-identity-keys',
+    confirm: RESET_IDENTITY_CONFIRM_TOKEN,
+  });
+
+  assert.deepEqual(calls[0].body, {
+    ptid: 'ptid:bob',
+    operation: 'reset-identity-keys',
+    confirm: RESET_IDENTITY_CONFIRM_TOKEN,
+  });
+  assert.equal(result.identityReset, true);
+  assert.equal(result.counts.identityKeys, 1);
+});
+
+test('repairActor surfaces confirmation_required code for the UI', async () => {
+  const { transport } = postTransport(() => ({
+    status: 400,
+    body: { allowed: false, code: 'confirmation_required', reason: 'token required' },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await assert.rejects(
+    () => backend.repairActor({ ptid: 'p', operation: 'reset-identity-keys' }),
+    (err: unknown) => {
+      assert.equal((err as { code?: string }).code, 'confirmation_required');
+      return true;
+    },
+  );
+});
+
+test('projectMaintenanceResult coerces malformed counts to zero', () => {
+  const result = projectMaintenanceResult({
+    ptid: 'p',
+    operation: 'unknown',
+    counts: { devices: '2', sessions: -3, bogus: true },
+  });
+  assert.equal(result.operation, 'repair-verification');
+  assert.equal(result.counts.devices, 2);
+  assert.equal(result.counts.sessions, 0);
+  assert.equal(maintenanceRemovedTotal(result), 2);
+});
+
+test('reset confirmation requires the exact token after trim', () => {
+  assert.equal(isResetConfirmationValid('RESET-IDENTITY'), true);
+  assert.equal(isResetConfirmationValid('  RESET-IDENTITY  '), true);
+  assert.equal(isResetConfirmationValid('reset-identity'), false);
+  assert.equal(isResetConfirmationValid('RESET-IDENTITY '), true);
+  assert.equal(isResetConfirmationValid(''), false);
 });

@@ -3,7 +3,13 @@ import {
   GatewayError,
   type GatewayTransport,
 } from '../dashboard-gateway.ts';
-import type { ActorListQuery, DashboardBackend } from './dashboard-data.ts';
+import {
+  projectMaintenanceResult,
+  type ActorMaintenanceResult,
+  type ActorRepairRequest,
+  type ActorListQuery,
+  type DashboardBackend,
+} from './dashboard-data.ts';
 
 export const PATH_DASHBOARD_OVERVIEW_STATS =
   '/api/v1/extensibility/dashboard/overview/stats';
@@ -13,6 +19,8 @@ export const PATH_DASHBOARD_RECENT_AUDIT_LOGS =
   '/api/v1/extensibility/dashboard/overview/recent-audit-logs';
 export const PATH_DASHBOARD_ACTORS = '/api/v1/extensibility/dashboard/actors';
 export const PATH_DASHBOARD_NODES = '/api/v1/extensibility/dashboard/nodes';
+export const PATH_DASHBOARD_ACTOR_REPAIR =
+  '/api/v1/extensibility/dashboard/actors/repair';
 
 interface DashboardEnvelope {
   allowed?: boolean;
@@ -20,6 +28,22 @@ interface DashboardEnvelope {
   items?: unknown;
   code?: string;
   reason?: string;
+  confirm?: string;
+}
+
+async function readEnvelope(response: {
+  status: number;
+  body: unknown;
+}): Promise<DashboardEnvelope> {
+  let body: unknown = response.body;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      throw new GatewayError('bad_response', response.status, 'Dashboard gateway returned non-JSON response');
+    }
+  }
+  return (body ?? {}) as DashboardEnvelope;
 }
 
 async function getDashboardEnvelope(
@@ -31,21 +55,37 @@ async function getDashboardEnvelope(
     path,
     method: 'GET',
   });
-  let body: unknown = response.body;
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch {
-      throw new GatewayError('bad_response', response.status, 'Dashboard gateway returned non-JSON response');
-    }
-  }
-  const envelope = (body ?? {}) as DashboardEnvelope;
+  const envelope = await readEnvelope(response);
   if (response.status < 200 || response.status >= 300 || envelope.allowed === false) {
     const kind = response.status === 401 || response.status === 403 ? 'denied' : 'unavailable';
     throw new GatewayError(
       kind,
       response.status,
       envelope.reason ?? `Dashboard gateway request failed with status ${response.status}`,
+      envelope.code,
+    );
+  }
+  return envelope;
+}
+
+async function postDashboardCommand(
+  transport: GatewayTransport,
+  path: string,
+  payload: unknown,
+): Promise<DashboardEnvelope> {
+  const response = await transport.request({
+    service: GATEWAY_SERVICE,
+    path,
+    method: 'POST',
+    body: payload,
+  });
+  const envelope = await readEnvelope(response);
+  if (response.status < 200 || response.status >= 300 || envelope.allowed === false) {
+    const kind = response.status === 401 || response.status === 403 ? 'denied' : 'unavailable';
+    throw new GatewayError(
+      kind,
+      response.status,
+      envelope.reason ?? `Dashboard gateway command failed with status ${response.status}`,
       envelope.code,
     );
   }
@@ -108,6 +148,14 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     async getNodesOverview() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_NODES);
       return envelope.data ?? {};
+    },
+    async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACTOR_REPAIR, {
+        ptid: request.ptid,
+        operation: request.operation,
+        ...(request.confirm ? { confirm: request.confirm } : {}),
+      });
+      return projectMaintenanceResult(envelope.data);
     },
   };
 }

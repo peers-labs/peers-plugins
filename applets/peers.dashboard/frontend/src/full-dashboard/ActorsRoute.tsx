@@ -22,6 +22,7 @@ import {
   type ActorDetailProjection,
   type DashboardBackend,
 } from './dashboard-data.ts';
+import { ActorMaintenanceActions } from './ActorMaintenanceActions.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 const PAGE_SIZE = 20;
@@ -60,7 +61,15 @@ function Metric({ value, label }: { value: number; label: string }) {
   );
 }
 
-function ActorDetailCard({ actor }: { actor: ActorDetailProjection }) {
+function ActorDetailCard({
+  actor,
+  backend,
+  onMutated,
+}: {
+  actor: ActorDetailProjection;
+  backend: DashboardBackend;
+  onMutated: () => void;
+}) {
   const tone = statusTone(actor.status);
   return (
     <view style={fdStyles.actorCard}>
@@ -99,6 +108,14 @@ function ActorDetailCard({ actor }: { actor: ActorDetailProjection }) {
           <text style={fdStyles.rowMeta}>{`Last login ${actor.lastLoginAt}`}</text>
         ) : null}
       </view>
+
+      {actor.ptid ? (
+        <ActorMaintenanceActions
+          ptid={actor.ptid}
+          backend={backend}
+          onMutated={onMutated}
+        />
+      ) : null}
     </view>
   );
 }
@@ -224,6 +241,8 @@ export function ActorsRoute({ backend }: { backend: DashboardBackend }) {
             <ActorDetailCard
               key={`actor-${index}-${actor.ptid || actor.username || actor.email}`}
               actor={actor}
+              backend={backend}
+              onMutated={() => setReloadNonce((nonce) => nonce + 1)}
             />
           ))}
         </view>

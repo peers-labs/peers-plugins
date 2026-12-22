@@ -18,12 +18,49 @@ export interface ActorListQuery {
   search?: string;
 }
 
+/**
+ * Privileged actor maintenance tiers mirrored from the Station
+ * `dashboard/application` service. `repair-verification` clears stale device /
+ * session / link / recovery verification state while preserving the identity
+ * keys; `reset-identity-keys` additionally purges key material and requires
+ * {@link RESET_IDENTITY_CONFIRM_TOKEN}.
+ */
+export type ActorMaintenanceOperation = 'repair-verification' | 'reset-identity-keys';
+
+/** Literal the admin must echo to authorise the high-risk key reset. */
+export const RESET_IDENTITY_CONFIRM_TOKEN = 'RESET-IDENTITY';
+
+export interface ActorMaintenanceCounts {
+  sessions: number;
+  devices: number;
+  linkOffers: number;
+  linkClaims: number;
+  recoveryHeads: number;
+  recoveryRevisions: number;
+  identityKeys: number;
+  signingKeys: number;
+}
+
+export interface ActorMaintenanceResult {
+  ptid: string;
+  operation: ActorMaintenanceOperation;
+  identityReset: boolean;
+  counts: ActorMaintenanceCounts;
+}
+
+export interface ActorRepairRequest {
+  ptid: string;
+  operation: ActorMaintenanceOperation;
+  confirm?: string;
+}
+
 export interface DashboardBackend {
   getOverviewStats(): Promise<unknown>;
   getRecentActors(limit?: number): Promise<unknown>;
   getRecentAuditLogs(limit?: number): Promise<unknown>;
   listActors(query: ActorListQuery): Promise<unknown>;
   getNodesOverview(): Promise<unknown>;
+  repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
 export interface OverviewProjection {
@@ -266,6 +303,62 @@ export function projectActorDetailPage(input: unknown): ActorDetailPageProjectio
   };
 }
 
+function projectMaintenanceCounts(input: unknown): ActorMaintenanceCounts {
+  const root = asRecord(input) ?? {};
+  return {
+    sessions: asCount(root.sessions),
+    devices: asCount(root.devices),
+    linkOffers: asCount(root.link_offers),
+    linkClaims: asCount(root.link_claims),
+    recoveryHeads: asCount(root.recovery_heads),
+    recoveryRevisions: asCount(root.recovery_revisions),
+    identityKeys: asCount(root.identity_keys),
+    signingKeys: asCount(root.signing_keys),
+  };
+}
+
+/**
+ * Project the Station `ActorMaintenanceResult` (`data` envelope). The
+ * operation is only accepted when it matches a known tier; any other value
+ * collapses to `repair-verification` for display safety, while the server is
+ * the real validator.
+ */
+export function projectMaintenanceResult(input: unknown): ActorMaintenanceResult {
+  const root = asRecord(input) ?? {};
+  const operation =
+    root.operation === 'reset-identity-keys' ? 'reset-identity-keys' : 'repair-verification';
+  return {
+    ptid: asString(root.ptid),
+    operation,
+    identityReset: root.identity_reset === true || operation === 'reset-identity-keys',
+    counts: projectMaintenanceCounts(root.counts),
+  };
+}
+
+/** Total rows removed, used for the one-line success summary. */
+export function maintenanceRemovedTotal(result: ActorMaintenanceResult): number {
+  const c = result.counts;
+  return (
+    c.sessions +
+    c.devices +
+    c.linkOffers +
+    c.linkClaims +
+    c.recoveryHeads +
+    c.recoveryRevisions +
+    c.identityKeys +
+    c.signingKeys
+  );
+}
+
+/**
+ * The high-risk reset is only armed when the admin echoes the exact token
+ * (case-sensitive, trimmed). This mirrors the server-side check so the button
+ * cannot be enabled by a partial/typo input; the server re-validates anyway.
+ */
+export function isResetConfirmationValid(input: string): boolean {
+  return input.trim() === RESET_IDENTITY_CONFIRM_TOKEN;
+}
+
 /** Project recent audit-log payloads into compact rows. */
 export function projectAuditLogRows(input: unknown): AuditLogRowProjection[] {
   return readItemArray(input)
@@ -379,6 +472,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   listActors: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getNodesOverview: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
 };
 

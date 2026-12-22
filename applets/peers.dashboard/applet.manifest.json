@@ -49,7 +49,8 @@
     "admin.plugins.install",
     "admin.plugins.uninstall",
     "admin.gateway.revoke",
-    "admin.dashboard.read"
+    "admin.dashboard.read",
+    "admin.dashboard.actor.repair"
   ],
   "services": [
     {
@@ -70,6 +71,7 @@
         "/api/v1/extensibility/dashboard/overview/recent-actors",
         "/api/v1/extensibility/dashboard/overview/recent-audit-logs",
         "/api/v1/extensibility/dashboard/actors",
+        "/api/v1/extensibility/dashboard/actors/repair",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -91,14 +93,15 @@
       "admin.plugins.install",
       "admin.plugins.uninstall",
       "admin.gateway.revoke",
-      "admin.dashboard.read"
+      "admin.dashboard.read",
+      "admin.dashboard.actor.repair"
     ]
   },
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:773e3e73f60316cb136c3f5411e11cf67b829d6acb08569b6f4e8752cbdcbf7d",
-      "main.web.bundle": "sha256:edcd1f14b791410e87f3247b0ea495c908b0787394cb74eb1bc43e0870305adf"
+      "main.lynx.bundle": "sha256:edf232b0d512c2f891caebaa7eb66cf67ae1fcc388be555de39495baddcb5194",
+      "main.web.bundle": "sha256:31511bcaafe6f917a4723786bc2c6c658ff030f1ae720d21e84400b2290c804a"
     }
   }
 }
