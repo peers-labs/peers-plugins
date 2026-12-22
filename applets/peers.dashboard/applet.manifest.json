@@ -52,7 +52,8 @@
     "admin.dashboard.read",
     "admin.dashboard.actor.repair",
     "admin.dashboard.relay.manage",
-    "admin.dashboard.access_gate.manage"
+    "admin.dashboard.access_gate.manage",
+    "admin.dashboard.security.manage"
   ],
   "services": [
     {
@@ -88,6 +89,11 @@
         "/api/v1/extensibility/dashboard/access-gates/invite-codes",
         "/api/v1/extensibility/dashboard/access-gates/invite-codes/create",
         "/api/v1/extensibility/dashboard/access-gates/invite-codes/revoke",
+        "/api/v1/extensibility/dashboard/security/admins",
+        "/api/v1/extensibility/dashboard/security/admins/create",
+        "/api/v1/extensibility/dashboard/security/admins/enable",
+        "/api/v1/extensibility/dashboard/security/admins/disable",
+        "/api/v1/extensibility/dashboard/security/admins/delete",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -112,14 +118,15 @@
       "admin.dashboard.read",
       "admin.dashboard.actor.repair",
       "admin.dashboard.relay.manage",
-      "admin.dashboard.access_gate.manage"
+      "admin.dashboard.access_gate.manage",
+      "admin.dashboard.security.manage"
     ]
   },
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:c6f8099870396e1093215de86dcbf946c1b4dbb4120df7ed2288583df1899fa1",
-      "main.web.bundle": "sha256:989715b249e7dd0b5f438c9c3eaed66ff2c29c553b7554160fa46d0720137c4b"
+      "main.lynx.bundle": "sha256:6d23104628e972abe28c5ee20c9dc228afe46bf516e8dc471ef7c14fe8cf887c",
+      "main.web.bundle": "sha256:efbdb4c37976abfa71409f82a602c7f1da9dadb1b6c746fd0d3fe020298fb53e"
     }
   }
 }

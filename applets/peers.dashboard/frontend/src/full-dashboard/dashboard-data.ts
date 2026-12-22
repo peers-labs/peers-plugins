@@ -75,6 +75,10 @@ export interface DashboardBackend {
   listInviteCodes(includeRevoked?: boolean): Promise<unknown>;
   createInviteCode(request: InviteCodeCreateRequest): Promise<unknown>;
   revokeInviteCode(id: string): Promise<unknown>;
+  listAdmins(): Promise<unknown>;
+  createAdmin(request: AdminCreateRequest): Promise<unknown>;
+  setAdminEnabled(id: number, enabled: boolean): Promise<unknown>;
+  deleteAdmin(id: number): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -230,6 +234,26 @@ export interface AccessPolicyInput {
   selfServiceInvite: boolean;
   deviceApprovalEnabled: boolean;
   deviceApprovalMaxDevices: number;
+}
+
+/** Dashboard administrator row for the Security route. */
+export interface AdminProjection {
+  id: number;
+  username: string;
+  displayName: string;
+  role: string;
+  isSuperUser: boolean;
+  ptid: string;
+  disabled: boolean;
+  lastLoginAt: string;
+  createdAt: string;
+}
+
+/** Create-admin form fields. */
+export interface AdminCreateRequest {
+  username: string;
+  password: string;
+  displayName?: string;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -629,6 +653,25 @@ export function projectInviteCodes(input: unknown): InviteCodeProjection[] {
     .filter((row) => row.id.length > 0 || row.code.length > 0);
 }
 
+/** Project an administrator list envelope (`items`). */
+export function projectAdmins(input: unknown): AdminProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      id: asCount(entry.id),
+      username: asString(entry.username),
+      displayName: asString(entry.display_name ?? entry.displayName),
+      role: asString(entry.role) || 'admin',
+      isSuperUser: entry.is_super_user === true || entry.isSuperUser === true,
+      ptid: asString(entry.ptid),
+      disabled: entry.disabled === true,
+      lastLoginAt: asString(entry.last_login_at ?? entry.lastLoginAt),
+      createdAt: asString(entry.created_at ?? entry.createdAt),
+    }))
+    .filter((row) => row.username.length > 0);
+}
+
 /** Project global active-session payloads into compact Lynx rows. */
 export function projectSessionRows(input: unknown): SessionRowProjection[] {
   return readItemArray(input)
@@ -839,6 +882,14 @@ export const unavailableDashboardBackend: DashboardBackend = {
   createInviteCode: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   revokeInviteCode: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listAdmins: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  createAdmin: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  setAdminEnabled: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  deleteAdmin: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

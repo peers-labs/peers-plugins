@@ -48,6 +48,16 @@ export const PATH_DASHBOARD_INVITE_CODE_CREATE =
   '/api/v1/extensibility/dashboard/access-gates/invite-codes/create';
 export const PATH_DASHBOARD_INVITE_CODE_REVOKE =
   '/api/v1/extensibility/dashboard/access-gates/invite-codes/revoke';
+export const PATH_DASHBOARD_ADMINS =
+  '/api/v1/extensibility/dashboard/security/admins';
+export const PATH_DASHBOARD_ADMIN_CREATE =
+  '/api/v1/extensibility/dashboard/security/admins/create';
+export const PATH_DASHBOARD_ADMIN_ENABLE =
+  '/api/v1/extensibility/dashboard/security/admins/enable';
+export const PATH_DASHBOARD_ADMIN_DISABLE =
+  '/api/v1/extensibility/dashboard/security/admins/disable';
+export const PATH_DASHBOARD_ADMIN_DELETE =
+  '/api/v1/extensibility/dashboard/security/admins/delete';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -267,6 +277,27 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     },
     async revokeInviteCode(id: string) {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_INVITE_CODE_REVOKE, { id });
+      return envelope.data ?? {};
+    },
+    async listAdmins() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_ADMINS);
+      return envelope.items ?? [];
+    },
+    async createAdmin(request) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ADMIN_CREATE, {
+        username: request.username,
+        password: request.password,
+        ...(request.displayName ? { display_name: request.displayName } : {}),
+      });
+      return envelope.data ?? {};
+    },
+    async setAdminEnabled(id: number, enabled: boolean) {
+      const path = enabled ? PATH_DASHBOARD_ADMIN_ENABLE : PATH_DASHBOARD_ADMIN_DISABLE;
+      const envelope = await postDashboardCommand(transport, path, { id });
+      return envelope.data ?? {};
+    },
+    async deleteAdmin(id: number) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ADMIN_DELETE, { id });
       return envelope.data ?? {};
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {

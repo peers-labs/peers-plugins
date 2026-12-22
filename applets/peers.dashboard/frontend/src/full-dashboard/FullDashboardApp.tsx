@@ -41,6 +41,7 @@ import { LogsRoute } from './LogsRoute.tsx';
 import { TransportRoute } from './TransportRoute.tsx';
 import { RelayAttachmentsRoute } from './RelayAttachmentsRoute.tsx';
 import { AccessGatesRoute } from './AccessGatesRoute.tsx';
+import { SecurityRoute } from './SecurityRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -325,6 +326,8 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
           <RelayAttachmentsRoute backend={backend} />
         ) : activeEntry.id === 'access-gates' ? (
           <AccessGatesRoute backend={backend} />
+        ) : activeEntry.id === 'security' ? (
+          <SecurityRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}

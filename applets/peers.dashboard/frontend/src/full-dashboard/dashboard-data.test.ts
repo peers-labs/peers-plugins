@@ -17,6 +17,7 @@ import {
   projectRelayMutation,
   projectAccessPolicy,
   projectInviteCodes,
+  projectAdmins,
   splitListField,
 } from './dashboard-data.ts';
 
@@ -534,4 +535,22 @@ test('projectInviteCodes maps rows and drops empty entries', () => {
   assert.equal(codes[0].code, 'INV1');
   assert.equal(codes[0].maxUses, 5);
   assert.equal(codes[0].usedCount, 2);
+});
+
+test('projectAdmins maps rows and never exposes password hash', () => {
+  const admins = projectAdmins({
+    items: [
+      {
+        id: 1, username: 'root', display_name: 'Root', role: 'admin',
+        is_super_user: true, disabled: false, last_login_at: 't1', created_at: 't0',
+        password_hash: 'secret-hash',
+      },
+      { id: 2 },
+    ],
+  });
+  assert.equal(admins.length, 1);
+  assert.equal(admins[0].id, 1);
+  assert.equal(admins[0].username, 'root');
+  assert.equal(admins[0].isSuperUser, true);
+  assert.equal((admins[0] as unknown as Record<string, unknown>).passwordHash, undefined);
 });
