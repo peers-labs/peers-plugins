@@ -1,9 +1,10 @@
 /**
  * Lynx style objects for the Dashboard.
  *
- * Every value derives from the framework-free design tokens in
- * `../../theme/tokens.ts` (aligned to @peers-touch/ui-tokens north-star), so
- * the native Lynx and lynx-web bundles share one visual source. Only
+ * Every value comes from the shared Peers UI token system via
+ * `@peers-touch/ui-lynx/tokens` (the same `@peers-touch/ui-tokens` source the
+ * React-DOM `@peers-touch/ui` Provider injects as `--pt-*`), so the native
+ * Lynx and lynx-web bundles and the web face share one visual source. Only
  * Lynx-supported flexbox/style properties are used; values stay plain objects.
  *
  * North-star contract: neutral paper/ash canvas, tonal white cards with a
@@ -11,7 +12,7 @@
  * reserved for small identity/active touch points. Semantic status colors are
  * independent of the brand accent.
  */
-import { color, control, radius, space, typography } from '../theme/tokens.ts';
+import { color, control, radius, space, typography } from '@peers-touch/ui-lynx/tokens';
 
 export const fdStyles = {
   root: {

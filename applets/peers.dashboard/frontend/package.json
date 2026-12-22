@@ -6,12 +6,13 @@
   "scripts": {
     "build": "rspeedy build",
     "check": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/dashboard-model.test.ts src/dashboard-gateway.test.ts src/theme/tokens.test.ts src/full-dashboard/dashboard-data.test.ts src/full-dashboard/dashboard-gateway-backend.test.ts"
+    "test": "node --experimental-strip-types --test src/dashboard-model.test.ts src/dashboard-gateway.test.ts src/full-dashboard/dashboard-data.test.ts src/full-dashboard/dashboard-gateway-backend.test.ts"
   },
   "dependencies": {
     "@lynx-js/lynx-ui": "3.135.3",
     "@lynx-js/react": "^0.121.0",
-    "@peers-touch/applet-sdk": "0.1.0"
+    "@peers-touch/applet-sdk": "0.1.0",
+    "@peers-touch/ui-lynx": "0.1.0"
   },
   "devDependencies": {
     "@lynx-js/react-rsbuild-plugin": "^0.16.2",
