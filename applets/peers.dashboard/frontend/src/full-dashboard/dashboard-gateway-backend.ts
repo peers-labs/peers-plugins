@@ -29,6 +29,8 @@ export const PATH_DASHBOARD_STORAGE_INFO =
   '/api/v1/extensibility/dashboard/storage/info';
 export const PATH_DASHBOARD_AUDIT_LOGS =
   '/api/v1/extensibility/dashboard/audit-logs';
+export const PATH_DASHBOARD_TRANSPORT_STATS =
+  '/api/v1/extensibility/dashboard/transport/friend-chat-stats';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -188,6 +190,10 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
         transport,
         `${PATH_DASHBOARD_AUDIT_LOGS}?page=${safePage}&page_size=${safeSize}`,
       );
+    },
+    async getFriendChatStats() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_TRANSPORT_STATS);
+      return envelope.data ?? {};
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACTOR_REPAIR, {

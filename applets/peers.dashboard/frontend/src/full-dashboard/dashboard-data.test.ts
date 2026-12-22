@@ -12,6 +12,7 @@ import {
   projectOverview,
   projectStorageInfo,
   projectAuditLogPage,
+  projectFriendChatStats,
 } from './dashboard-data.ts';
 
 const EXPECTED_ROUTE_IDS = [
@@ -447,4 +448,20 @@ test('projectAuditLogPage maps snake_case fields and pagination', () => {
 
 test('projectAuditLogPage defaults missing page to 1 and empty items', () => {
   assert.deepEqual(projectAuditLogPage(undefined), { items: [], total: 0, page: 1 });
+});
+
+test('projectFriendChatStats maps snake_case counters and fails safe', () => {
+  assert.deepEqual(
+    projectFriendChatStats({
+      sessions: '3', messages: 42, friend_requests: '1', outbox: 0,
+      attachments: 2, updated_at: '2026-12-22T10:00:00Z',
+    }),
+    {
+      sessions: 3, messages: 42, friendRequests: 1, outbox: 0,
+      attachments: 2, updatedAt: '2026-12-22T10:00:00Z',
+    },
+  );
+  assert.deepEqual(projectFriendChatStats(undefined), {
+    sessions: 0, messages: 0, friendRequests: 0, outbox: 0, attachments: 0, updatedAt: '',
+  });
 });

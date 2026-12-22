@@ -12,6 +12,7 @@ import {
   PATH_DASHBOARD_SYSTEM_INFO,
   PATH_DASHBOARD_STORAGE_INFO,
   PATH_DASHBOARD_AUDIT_LOGS,
+  PATH_DASHBOARD_TRANSPORT_STATS,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
@@ -310,4 +311,15 @@ test('getAuditLogs sends bounded pagination and returns the page envelope', asyn
   const clamped = createGatewayDashboardBackend(transport);
   await clamped.getAuditLogs(0, 9999);
   assert.match(calls[1].path, /page=1&page_size=100/);
+});
+
+test('getFriendChatStats reads the transport path and unwraps data', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { sessions: 4, messages: 99 } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+  const data = (await backend.getFriendChatStats()) as { sessions?: number };
+  assert.equal(calls[0].path, PATH_DASHBOARD_TRANSPORT_STATS);
+  assert.equal(data.sessions, 4);
 });

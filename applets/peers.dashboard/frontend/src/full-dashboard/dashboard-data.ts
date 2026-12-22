@@ -65,6 +65,7 @@ export interface DashboardBackend {
   getSystemInfo(): Promise<unknown>;
   getStorageInfo(): Promise<unknown>;
   getAuditLogs(page?: number, pageSize?: number): Promise<unknown>;
+  getFriendChatStats(): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -144,6 +145,16 @@ export interface AuditLogPageProjection {
   items: AuditLogRowProjection[];
   total: number;
   page: number;
+}
+
+/** Friend-chat transport counters for the Transport route. */
+export interface FriendChatStatsProjection {
+  sessions: number;
+  messages: number;
+  friendRequests: number;
+  outbox: number;
+  attachments: number;
+  updatedAt: string;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -457,6 +468,19 @@ export function projectAuditLogPage(input: unknown): AuditLogPageProjection {
   };
 }
 
+/** Project the friend-chat transport stats `data` object. */
+export function projectFriendChatStats(input: unknown): FriendChatStatsProjection {
+  const root = asRecord(input) ?? {};
+  return {
+    sessions: asCount(root.sessions),
+    messages: asCount(root.messages),
+    friendRequests: asCount(root.friend_requests ?? root.friendRequests),
+    outbox: asCount(root.outbox),
+    attachments: asCount(root.attachments),
+    updatedAt: asString(root.updated_at ?? root.updatedAt),
+  };
+}
+
 /** Project global active-session payloads into compact Lynx rows. */
 export function projectSessionRows(input: unknown): SessionRowProjection[] {
   return readItemArray(input)
@@ -647,6 +671,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getStorageInfo: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getAuditLogs: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getFriendChatStats: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

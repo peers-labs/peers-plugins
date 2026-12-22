@@ -138,7 +138,7 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     primaryApiModules: ['api/friendChatDebug.ts'],
     complexity: 'simple',
     lynxUiComponentsNeeded: ['card', 'tag', 'spin'],
-    migrationStatus: 'shell',
+    migrationStatus: 'data-wired',
   },
   {
     id: 'relay-attachments',
