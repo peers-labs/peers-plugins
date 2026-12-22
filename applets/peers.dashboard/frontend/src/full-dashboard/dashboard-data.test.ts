@@ -10,6 +10,7 @@ import {
   projectAuditLogRows,
   projectNodesOverview,
   projectOverview,
+  projectStorageInfo,
 } from './dashboard-data.ts';
 
 const EXPECTED_ROUTE_IDS = [
@@ -364,4 +365,54 @@ test('projectNodesOverview normalizes persisted peers and registry registrations
   });
   assert.equal(overview.registrations[1].name, 'Nameless registration');
   assert.equal(overview.registrations[1].id, '');
+});
+
+test('projectStorageInfo maps pool stats and table counts', () => {
+  const projected = projectStorageInfo({
+    driver: 'postgres',
+    pool: {
+      max_open_connections: 25,
+      open_connections: '4',
+      in_use: 2,
+      idle: 2,
+      wait_count: 7,
+      wait_duration_ms: 13,
+    },
+    tables: [
+      { group: 'public', table: 'actors', rows: 120 },
+      { table: 'sessions', rows: '33' },
+      { group: 'public', table: 'broken', rows: 0, error: 'permission denied' },
+      { rows: 9 },
+    ],
+  });
+
+  assert.equal(projected.driver, 'postgres');
+  assert.deepEqual(projected.pool, {
+    maxOpen: 25,
+    open: 4,
+    inUse: 2,
+    idle: 2,
+    waitCount: 7,
+    waitDurationMS: 13,
+  });
+  assert.equal(projected.tables.length, 3);
+  assert.deepEqual(projected.tables[0], {
+    group: 'public',
+    table: 'actors',
+    rows: 120,
+    error: '',
+  });
+  assert.equal(projected.tables[1].table, 'sessions');
+  assert.equal(projected.tables[1].rows, 33);
+  assert.equal(projected.tables[2].error, 'permission denied');
+});
+
+test('projectStorageInfo fails safe on missing or malformed payload', () => {
+  assert.deepEqual(projectStorageInfo(undefined), {
+    driver: '',
+    pool: null,
+    tables: [],
+  });
+  assert.equal(projectStorageInfo({ pool: 'nope', tables: 'x' }).pool, null);
+  assert.deepEqual(projectStorageInfo({ tables: [null, 'x', {}] }).tables, []);
 });

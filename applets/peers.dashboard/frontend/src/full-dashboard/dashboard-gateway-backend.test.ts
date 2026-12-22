@@ -10,6 +10,7 @@ import {
   PATH_DASHBOARD_ACTIVE_SESSIONS,
   PATH_DASHBOARD_SUBSERVERS,
   PATH_DASHBOARD_SYSTEM_INFO,
+  PATH_DASHBOARD_STORAGE_INFO,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
@@ -282,4 +283,15 @@ test('projectSystemInfo coerces malformed metrics and gateway unwraps data', asy
   const data = (await backend.getSystemInfo()) as { go_version?: string };
   assert.equal(calls[0].path, PATH_DASHBOARD_SYSTEM_INFO);
   assert.equal(data.go_version, 'go1.26');
+});
+
+test('getStorageInfo reads the storage path and unwraps data envelope', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, data: { driver: 'postgres', pool: { open_connections: 3 } } },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+  const data = (await backend.getStorageInfo()) as { driver?: string };
+  assert.equal(calls[0].path, PATH_DASHBOARD_STORAGE_INFO);
+  assert.equal(data.driver, 'postgres');
 });

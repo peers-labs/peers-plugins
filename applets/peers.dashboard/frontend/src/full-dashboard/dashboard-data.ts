@@ -63,6 +63,7 @@ export interface DashboardBackend {
   getActiveSessions(limit?: number): Promise<unknown>;
   getSubservers(): Promise<unknown>;
   getSystemInfo(): Promise<unknown>;
+  getStorageInfo(): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -163,6 +164,31 @@ export interface SystemInfoProjection {
   memAllocMB: number;
   memSysMB: number;
   gcCount: number;
+}
+
+/** Connection-pool projection for the ReactLynx Storage route. */
+export interface StoragePoolProjection {
+  maxOpen: number;
+  open: number;
+  inUse: number;
+  idle: number;
+  waitCount: number;
+  waitDurationMS: number;
+}
+
+/** Per-table row-count projection for the Storage route. */
+export interface StorageTableProjection {
+  group: string;
+  table: string;
+  rows: number;
+  error: string;
+}
+
+/** Safe view of the `StorageInfo` DTO for the Storage route. */
+export interface StorageInfoProjection {
+  driver: string;
+  pool: StoragePoolProjection | null;
+  tables: StorageTableProjection[];
 }
 
 export interface NodeAddressProjection {
@@ -451,6 +477,43 @@ export function projectSystemInfo(input: unknown): SystemInfoProjection {
   };
 }
 
+function projectStoragePool(input: unknown): StoragePoolProjection | null {
+  const pool = asRecord(input);
+  if (!pool) return null;
+  return {
+    maxOpen: asCount(pool.max_open_connections),
+    open: asCount(pool.open_connections),
+    inUse: asCount(pool.in_use),
+    idle: asCount(pool.idle),
+    waitCount: asCount(pool.wait_count),
+    waitDurationMS: asCount(pool.wait_duration_ms),
+  };
+}
+
+function projectStorageTables(input: unknown): StorageTableProjection[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => ({
+      group: asString(entry.group),
+      table: asString(entry.table),
+      rows: asCount(entry.rows),
+      error: asString(entry.error),
+    }))
+    .filter((row) => row.table.length > 0 || row.group.length > 0);
+}
+
+/** Project the StorageInfo `data` object into a safe view. */
+export function projectStorageInfo(input: unknown): StorageInfoProjection {
+  const root = asRecord(input) ?? {};
+  return {
+    driver: asString(root.driver),
+    pool: projectStoragePool(root.pool),
+    tables: projectStorageTables(root.tables),
+  };
+}
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((item) => asString(item)).filter((item) => item.length > 0);
@@ -556,6 +619,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getSubservers: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getSystemInfo: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getStorageInfo: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

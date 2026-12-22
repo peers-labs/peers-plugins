@@ -88,7 +88,7 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     primaryApiModules: ['api/storage.ts'],
     complexity: 'mixed',
     lynxUiComponentsNeeded: ['stat-card', 'description-list', 'list', 'tag'],
-    migrationStatus: 'shell',
+    migrationStatus: 'data-wired',
   },
   {
     id: 'oss',

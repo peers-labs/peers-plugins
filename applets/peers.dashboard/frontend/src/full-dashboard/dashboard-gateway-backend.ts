@@ -25,6 +25,8 @@ export const PATH_DASHBOARD_SUBSERVERS =
   '/api/v1/extensibility/dashboard/system/subservers';
 export const PATH_DASHBOARD_SYSTEM_INFO =
   '/api/v1/extensibility/dashboard/system/info';
+export const PATH_DASHBOARD_STORAGE_INFO =
+  '/api/v1/extensibility/dashboard/storage/info';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -169,6 +171,10 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     },
     async getSystemInfo() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_SYSTEM_INFO);
+      return envelope.data ?? {};
+    },
+    async getStorageInfo() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_STORAGE_INFO);
       return envelope.data ?? {};
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {

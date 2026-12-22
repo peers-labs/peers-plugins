@@ -75,6 +75,7 @@
         "/api/v1/extensibility/dashboard/sessions/active",
         "/api/v1/extensibility/dashboard/system/subservers",
         "/api/v1/extensibility/dashboard/system/info",
+        "/api/v1/extensibility/dashboard/storage/info",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -103,8 +104,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:a9eeb766e05729c4a8c5395baf39c3d5d58d35340cb4045a5ca85b85b9ef9069",
-      "main.web.bundle": "sha256:bea17aa17f8c9d25b337372214b3642ef65bb0f6b8b8cd335806083abc6585d8"
+      "main.lynx.bundle": "sha256:c3a2eac9992e7f17c2438c1933f4a662bad15225961352ed1454dc647df5c419",
+      "main.web.bundle": "sha256:883caa5a91368c9138642869f2f1aeb97c37659c37cd132e3f36dfb676a1138e"
     }
   }
 }

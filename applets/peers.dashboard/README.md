@@ -70,8 +70,31 @@ development symlinks after a clean install. Set `PEERS_SOCIAL_ROOT` when the
 sibling worktree is not at `../../../peers-social`.
 
 These local references are intended only until the UI packages are published
-with stable semver versions. The ReactLynx applet itself must not import these
-React DOM packages; Lynx surfaces use `@lynx-js/react` and `@lynx-js/lynx-ui`.
+with stable semver versions. The legacy React Web surface consumes the React DOM
+`@peers-touch/ui` packages; the ReactLynx applet instead consumes the Lynx
+renderer `@peers-touch/ui-lynx` (which derives every token from the shared
+`ui-tokens` / `ui-contracts` / `ui-semantics` packages in the peers-touch
+monorepo) and must not import the React DOM packages.
+
+### ReactLynx frontend (`frontend/`)
+
+`frontend/package.json` declares `@peers-touch/ui-lynx` and
+`@peers-touch/applet-sdk` at `0.1.0`, but those packages are not published to the
+npm registry yet. After a clean install, recreate the source aliases with:
+
+```sh
+pnpm --dir applets/peers.dashboard/frontend run link:peers
+# or
+PEERS_TOUCH_ROOT=/path/to/peers-touch node applets/peers.dashboard/scripts/link-peers-source.mjs
+```
+
+The linker symlinks `frontend/node_modules/@peers-touch/ui-lynx` and
+`.../applet-sdk` into a local peers-touch checkout. It auto-discovers a sibling
+`peers-touch` or `peers-android` worktree and only creates ignored
+`node_modules` links; it never edits the committed manifest or lockfile. Run
+`pnpm install` inside the peers-touch checkout first so the `ui-lynx` workspace
+dependencies (`ui-tokens`, `ui-contracts`, `ui-semantics`) resolve. The
+publisher uses its own pinned source-snapshot alias for release builds.
 
 ## Current boundary
 
