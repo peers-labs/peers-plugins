@@ -46,7 +46,8 @@
     "store.listEntries",
     "store.addSource",
     "store.install",
-    "store.uninstall"
+    "store.uninstall",
+    "navigation.openApplet"
   ],
   "capabilities": [
     "store"
@@ -60,8 +61,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:0598f3c9e6862a395aec441b606df859daed3c6dfcc26692cb8ec19a0ddb0bef",
-      "main.web.bundle": "sha256:6d5935d754c4cf85c3620672ecaa242ebed7b1bcc6119217cf233ebfdbadd2a4"
+      "main.lynx.bundle": "sha256:6c7e1196aa07102f0bd60189daee062a9af8e36c98798e42b9d7af0883f9592d",
+      "main.web.bundle": "sha256:994152fed8d8f5b4ecfce46e5f37994d48065ce4bcf95658f4271bcb7b272a57"
     }
   }
 }
