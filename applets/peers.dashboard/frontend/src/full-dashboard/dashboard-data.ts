@@ -85,6 +85,7 @@ export interface DashboardBackend {
   joinFederation(federationId: string, endpoint: string): Promise<unknown>;
   leaveFederation(federationId: string): Promise<unknown>;
   deleteFederation(federationId: string): Promise<unknown>;
+  listAIProviders(): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -283,6 +284,21 @@ export interface MemberStationProjection {
   stationUrl: string;
   status: string;
   syncStatus: string;
+}
+
+/** AI provider row for the AI route. */
+export interface AIProviderProjection {
+  id: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+  builtin: boolean;
+  protocol: string;
+  runtimeKind: string;
+  baseUrl: string;
+  credentialStatus: string;
+  modelCount: number;
+  models: Array<{ id: string; name: string }>;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -744,6 +760,45 @@ export function projectMemberStations(input: unknown): MemberStationProjection[]
     .filter((row) => row.stationPeerId.length > 0);
 }
 
+function projectModelRefs(input: unknown): Array<{ id: string; name: string }> {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((entry) => {
+      if (typeof entry === 'string') return { id: entry, name: entry };
+      const record = asRecord(entry);
+      if (!record) return null;
+      const id = asString(record.id ?? record.model_id ?? record.modelId);
+      const name = asString(record.name ?? record.display_name ?? id);
+      return id ? { id, name: name || id } : null;
+    })
+    .filter((entry): entry is { id: string; name: string } => entry !== null);
+}
+
+/** Project an AI provider list envelope (`items`). */
+export function projectAIProviders(input: unknown): AIProviderProjection[] {
+  return readItemArray(input)
+    .map((entry) => asRecord(entry))
+    .filter((entry): entry is Record<string, unknown> => entry !== null)
+    .map((entry) => {
+      const models = projectModelRefs(entry.models);
+      const credential = asRecord(entry.credential_status ?? entry.credentialStatus);
+      return {
+        id: asString(entry.id),
+        name: asString(entry.name) || asString(entry.id),
+        description: asString(entry.description),
+        enabled: entry.enabled === true,
+        builtin: entry.builtin === true,
+        protocol: asString(entry.protocol),
+        runtimeKind: asString(entry.runtime_kind ?? entry.runtimeKind),
+        baseUrl: asString(entry.base_url ?? entry.baseUrl),
+        credentialStatus: asString(credential?.status ?? entry.credential_status ?? entry.credentialStatus) || 'unknown',
+        modelCount: models.length || asCount(entry.model_count ?? entry.modelCount),
+        models,
+      };
+    })
+    .filter((row) => row.id.length > 0);
+}
+
 /** Project global active-session payloads into compact Lynx rows. */
 export function projectSessionRows(input: unknown): SessionRowProjection[] {
   return readItemArray(input)
@@ -974,6 +1029,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   leaveFederation: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   deleteFederation: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  listAIProviders: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

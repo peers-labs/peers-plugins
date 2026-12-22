@@ -20,6 +20,7 @@ import {
   projectAdmins,
   projectFederations,
   projectMemberStations,
+  projectAIProviders,
   splitListField,
 } from './dashboard-data.ts';
 
@@ -585,4 +586,24 @@ test('projectMemberStations maps rows and drops id-less entries', () => {
   assert.equal(stations.length, 1);
   assert.equal(stations[0].stationPeerId, 'p1');
   assert.equal(stations[0].syncStatus, 'synced');
+});
+
+test('projectAIProviders maps models and credential status', () => {
+  const providers = projectAIProviders({
+    items: [
+      {
+        id: 'openai', name: 'OpenAI', enabled: true, builtin: true, protocol: 'openai',
+        runtime_kind: 'cloud', base_url: 'https://api.example',
+        credential_status: { status: 'configured' },
+        models: [{ id: 'gpt-1', name: 'GPT One' }, 'legacy-model'],
+      },
+      { name: 'no-id' },
+    ],
+  });
+  assert.equal(providers.length, 1);
+  assert.equal(providers[0].id, 'openai');
+  assert.equal(providers[0].credentialStatus, 'configured');
+  assert.equal(providers[0].modelCount, 2);
+  assert.equal(providers[0].models[1].id, 'legacy-model');
+  assert.equal(projectAIProviders({}).length, 0);
 });

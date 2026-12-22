@@ -43,6 +43,7 @@ import { RelayAttachmentsRoute } from './RelayAttachmentsRoute.tsx';
 import { AccessGatesRoute } from './AccessGatesRoute.tsx';
 import { SecurityRoute } from './SecurityRoute.tsx';
 import { FederationRoute } from './FederationRoute.tsx';
+import { AIRoute } from './AIRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -331,6 +332,8 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
           <SecurityRoute backend={backend} />
         ) : activeEntry.id === 'federation' ? (
           <FederationRoute backend={backend} />
+        ) : activeEntry.id === 'ai' ? (
+          <AIRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}

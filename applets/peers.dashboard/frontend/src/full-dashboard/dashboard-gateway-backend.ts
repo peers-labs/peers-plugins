@@ -70,6 +70,8 @@ export const PATH_DASHBOARD_FEDERATION_LEAVE =
   '/api/v1/extensibility/dashboard/federation/leave';
 export const PATH_DASHBOARD_FEDERATION_DELETE =
   '/api/v1/extensibility/dashboard/federation/delete';
+export const PATH_DASHBOARD_AI_PROVIDERS =
+  '/api/v1/extensibility/dashboard/ai/providers';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -348,6 +350,10 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
         federation_id: federationId,
       });
       return envelope.data ?? {};
+    },
+    async listAIProviders() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_AI_PROVIDERS);
+      return envelope.items ?? [];
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACTOR_REPAIR, {

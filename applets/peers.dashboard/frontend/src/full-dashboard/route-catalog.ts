@@ -168,7 +168,7 @@ export const DASHBOARD_ROUTE_CATALOG: readonly DashboardRouteEntry[] = [
     primaryApiModules: ['api/ai.ts', 'api/providerPlugins.ts'],
     complexity: 'mixed',
     lynxUiComponentsNeeded: ['tabs', 'form', 'input', 'select', 'dialog', 'list', 'button'],
-    migrationStatus: 'shell',
+    migrationStatus: 'data-wired',
   },
   {
     id: 'federation',

@@ -101,6 +101,7 @@
         "/api/v1/extensibility/dashboard/federation/join",
         "/api/v1/extensibility/dashboard/federation/leave",
         "/api/v1/extensibility/dashboard/federation/delete",
+        "/api/v1/extensibility/dashboard/ai/providers",
         "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
@@ -133,8 +134,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:d287f8a97a9a73814b30720dd034a9740ac402dad4ee87e5da5ae36aba4aba6b",
-      "main.web.bundle": "sha256:df64de49b7df939c151e23323a40da6cf89771590fb21303ee9134d5862202cf"
+      "main.lynx.bundle": "sha256:739625640b8b4dc218736b5f77b27653e75149cfe6d3ad96cd4e416fb8602071",
+      "main.web.bundle": "sha256:4255f55d492bea34ad1bd8cffed0aa9c1cf619e09d5bbb086e056e239437a026"
     }
   }
 }
