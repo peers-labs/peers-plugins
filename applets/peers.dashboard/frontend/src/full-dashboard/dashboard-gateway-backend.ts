@@ -27,6 +27,8 @@ export const PATH_DASHBOARD_SYSTEM_INFO =
   '/api/v1/extensibility/dashboard/system/info';
 export const PATH_DASHBOARD_STORAGE_INFO =
   '/api/v1/extensibility/dashboard/storage/info';
+export const PATH_DASHBOARD_AUDIT_LOGS =
+  '/api/v1/extensibility/dashboard/audit-logs';
 export const PATH_DASHBOARD_ACTOR_REPAIR =
   '/api/v1/extensibility/dashboard/actors/repair';
 
@@ -34,6 +36,8 @@ interface DashboardEnvelope {
   allowed?: boolean;
   data?: unknown;
   items?: unknown;
+  total?: number;
+  page?: number;
   code?: string;
   reason?: string;
   confirm?: string;
@@ -176,6 +180,14 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
     async getStorageInfo() {
       const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_STORAGE_INFO);
       return envelope.data ?? {};
+    },
+    async getAuditLogs(page = 1, pageSize = 30) {
+      const safePage = Math.max(1, Math.floor(page) || 1);
+      const safeSize = Math.max(1, Math.min(100, Math.floor(pageSize) || 30));
+      return getDashboardEnvelope(
+        transport,
+        `${PATH_DASHBOARD_AUDIT_LOGS}?page=${safePage}&page_size=${safeSize}`,
+      );
     },
     async repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult> {
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ACTOR_REPAIR, {

@@ -64,6 +64,7 @@ export interface DashboardBackend {
   getSubservers(): Promise<unknown>;
   getSystemInfo(): Promise<unknown>;
   getStorageInfo(): Promise<unknown>;
+  getAuditLogs(page?: number, pageSize?: number): Promise<unknown>;
   repairActor(request: ActorRepairRequest): Promise<ActorMaintenanceResult>;
 }
 
@@ -132,7 +133,17 @@ export interface AuditLogRowProjection {
   username: string;
   action: string;
   resource: string;
+  detail: string;
+  ipAddress: string;
+  userAgent: string;
   createdAt: string;
+}
+
+/** One paginated audit-log page for the Logs route. */
+export interface AuditLogPageProjection {
+  items: AuditLogRowProjection[];
+  total: number;
+  page: number;
 }
 
 /** Flat row for the ReactLynx Sessions route, projected from PeersSessionInfo. */
@@ -429,8 +440,21 @@ export function projectAuditLogRows(input: unknown): AuditLogRowProjection[] {
       username: asString(entry.username),
       action: asString(entry.action),
       resource: asString(entry.resource),
+      detail: asString(entry.detail),
+      ipAddress: asString(entry.ip_address ?? entry.ipAddress),
+      userAgent: asString(entry.user_agent ?? entry.userAgent),
       createdAt: asString(entry.created_at),
     }));
+}
+
+/** Project a paginated audit-log envelope (`items`/`total`/`page`). */
+export function projectAuditLogPage(input: unknown): AuditLogPageProjection {
+  const root = asRecord(input) ?? {};
+  return {
+    items: projectAuditLogRows(root.items ?? input),
+    total: asCount(root.total),
+    page: asCount(root.page) || 1,
+  };
 }
 
 /** Project global active-session payloads into compact Lynx rows. */
@@ -621,6 +645,8 @@ export const unavailableDashboardBackend: DashboardBackend = {
   getSystemInfo: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   getStorageInfo: () =>
+    Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
+  getAuditLogs: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),
   repairActor: () =>
     Promise.reject(new DashboardDataUnavailableError(DASHBOARD_API_UNBRIDGED_MESSAGE)),

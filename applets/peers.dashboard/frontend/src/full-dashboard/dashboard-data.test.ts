@@ -11,6 +11,7 @@ import {
   projectNodesOverview,
   projectOverview,
   projectStorageInfo,
+  projectAuditLogPage,
 } from './dashboard-data.ts';
 
 const EXPECTED_ROUTE_IDS = [
@@ -415,4 +416,35 @@ test('projectStorageInfo fails safe on missing or malformed payload', () => {
   });
   assert.equal(projectStorageInfo({ pool: 'nope', tables: 'x' }).pool, null);
   assert.deepEqual(projectStorageInfo({ tables: [null, 'x', {}] }).tables, []);
+});
+
+test('projectAuditLogPage maps snake_case fields and pagination', () => {
+  const page = projectAuditLogPage({
+    allowed: true,
+    total: '42',
+    page: '3',
+    items: [
+      {
+        id: 9, username: 'admin', action: 'actor.repair', resource: 'actors',
+        detail: 'purge keys', ip_address: '10.1.2.3', user_agent: 'curl/8',
+        created_at: '2026-12-22T10:00:00Z',
+      },
+    ],
+  });
+  assert.equal(page.total, 42);
+  assert.equal(page.page, 3);
+  assert.equal(page.items.length, 1);
+  assert.deepEqual(
+    {
+      id: page.items[0].id,
+      ip: page.items[0].ipAddress,
+      ua: page.items[0].userAgent,
+      detail: page.items[0].detail,
+    },
+    { id: '9', ip: '10.1.2.3', ua: 'curl/8', detail: 'purge keys' },
+  );
+});
+
+test('projectAuditLogPage defaults missing page to 1 and empty items', () => {
+  assert.deepEqual(projectAuditLogPage(undefined), { items: [], total: 0, page: 1 });
 });

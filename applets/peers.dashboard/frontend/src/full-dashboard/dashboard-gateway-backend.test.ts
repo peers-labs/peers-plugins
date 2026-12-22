@@ -11,6 +11,7 @@ import {
   PATH_DASHBOARD_SUBSERVERS,
   PATH_DASHBOARD_SYSTEM_INFO,
   PATH_DASHBOARD_STORAGE_INFO,
+  PATH_DASHBOARD_AUDIT_LOGS,
   PATH_DASHBOARD_NODES,
   PATH_DASHBOARD_OVERVIEW_STATS,
   PATH_DASHBOARD_RECENT_ACTORS,
@@ -294,4 +295,19 @@ test('getStorageInfo reads the storage path and unwraps data envelope', async ()
   const data = (await backend.getStorageInfo()) as { driver?: string };
   assert.equal(calls[0].path, PATH_DASHBOARD_STORAGE_INFO);
   assert.equal(data.driver, 'postgres');
+});
+
+test('getAuditLogs sends bounded pagination and returns the page envelope', async () => {
+  const { transport, calls } = postTransport(() => ({
+    status: 200,
+    body: { allowed: true, items: [{ id: 1 }], total: 7, page: 2 },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+  const envelope = (await backend.getAuditLogs(2, 30)) as { total?: number };
+  assert.match(calls[0].path, new RegExp(`^${PATH_DASHBOARD_AUDIT_LOGS}\\?page=2&page_size=30$`));
+  assert.equal(envelope.total, 7);
+
+  const clamped = createGatewayDashboardBackend(transport);
+  await clamped.getAuditLogs(0, 9999);
+  assert.match(calls[1].path, /page=1&page_size=100/);
 });

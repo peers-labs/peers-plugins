@@ -37,6 +37,7 @@ import { SessionsRoute } from './SessionsRoute.tsx';
 import { SubserversRoute } from './SubserversRoute.tsx';
 import { SystemRoute } from './SystemRoute.tsx';
 import { StorageRoute } from './StorageRoute.tsx';
+import { LogsRoute } from './LogsRoute.tsx';
 import { fdStyles } from './full-dashboard.styles.ts';
 
 export interface FullDashboardAppProps {
@@ -313,6 +314,8 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
           <SystemRoute backend={backend} />
         ) : activeEntry.id === 'storage' ? (
           <StorageRoute backend={backend} />
+        ) : activeEntry.id === 'logs' ? (
+          <LogsRoute backend={backend} />
         ) : (
           <MigrationSlicePanel entry={activeEntry} />
         )}
