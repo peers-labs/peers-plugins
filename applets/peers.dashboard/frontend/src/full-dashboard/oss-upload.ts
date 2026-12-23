@@ -66,6 +66,13 @@ export type OssUploadOutcome =
       object: unknown;
     };
 
+/** Successful two-phase upload result (pick + upload). */
+export interface OssUploadedObject {
+  fileName: string;
+  sizeBytes: number;
+  object: unknown;
+}
+
 interface UploadEnvelope {
   allowed?: boolean;
   data?: unknown;
@@ -74,19 +81,25 @@ interface UploadEnvelope {
   error?: string;
 }
 
+function toUploadError(response: { status: number; body?: UploadEnvelope }): OssUploadError {
+  const body = response.body ?? {};
+  return new OssUploadError(
+    body.code || 'oss_upload_failed',
+    body.reason || body.error || `OSS upload failed (HTTP ${response.status}).`,
+    response.status,
+  );
+}
+
 /**
- * Pick one file through the host and stream its bytes to the OSS upload
- * endpoint via the binary multipart bridge. Kept framework-free and dependency
- * injected so the pick/upload policy is unit-testable without a real host.
+ * Open the host picker and return the chosen sandbox file. Resolves `null`
+ * when the user cancels. The size guard mirrors the picker `maxBytes` so an
+ * over-cap file is rejected before any multipart stream is opened.
  */
-export async function pickAndUploadOSSObject(
-  ports: { picker: OssPickPort; uploader: OssUploadPort },
+export async function pickOSSFile(
+  picker: OssPickPort,
   request: OssUploadRequest,
-): Promise<OssUploadOutcome> {
-  if (!request.bucketId) {
-    throw new OssUploadError('oss_upload_bucket_required', 'A target bucket is required.');
-  }
-  const picked = await ports.picker.pick({
+): Promise<OssPickedFile | null> {
+  const picked = await picker.pick({
     multiple: false,
     maxBytes: request.maxBytes,
     filters:
@@ -95,15 +108,31 @@ export async function pickAndUploadOSSObject(
         : undefined,
   });
   const file = picked.files[0];
-  if (!file) return { status: 'cancelled' };
+  if (!file) return null;
   if (request.maxBytes && file.sizeBytes > request.maxBytes) {
     throw new OssUploadError(
       'oss_file_too_large',
       `File ${file.name} exceeds the ${request.maxBytes}-byte limit.`,
     );
   }
+  return file;
+}
 
-  const response = await ports.uploader.uploadBinary<UploadEnvelope>({
+/**
+ * Stream an already-picked sandbox file to the OSS upload endpoint. Retrying
+ * with the same {@link OssPickedFile} does not re-open the picker because the
+ * host-imported sandbox path stays valid for the applet session.
+ */
+export async function uploadPickedOSSObject(
+  uploader: OssUploadPort,
+  file: OssPickedFile,
+  request: OssUploadRequest,
+): Promise<OssUploadedObject> {
+  if (!request.bucketId) {
+    throw new OssUploadError('oss_upload_bucket_required', 'A target bucket is required.');
+  }
+
+  const response = await uploader.uploadBinary<UploadEnvelope>({
     service: GATEWAY_SERVICE_ID,
     path: PATH_DASHBOARD_OSS_UPLOAD,
     filePath: file.path,
@@ -115,12 +144,7 @@ export async function pickAndUploadOSSObject(
   });
 
   if (response.status < 200 || response.status >= 300) {
-    const body = response.body ?? {};
-    throw new OssUploadError(
-      body.code || 'oss_upload_failed',
-      body.reason || body.error || `OSS upload failed (HTTP ${response.status}).`,
-      response.status,
-    );
+    throw toUploadError(response);
   }
   const envelope = response.body ?? {};
   if (envelope.allowed === false) {
@@ -131,9 +155,31 @@ export async function pickAndUploadOSSObject(
     );
   }
   return {
-    status: 'uploaded',
     fileName: file.name,
     sizeBytes: file.sizeBytes,
     object: envelope.data ?? envelope,
   };
+}
+
+/**
+ * Pick one file through the host and stream its bytes to the OSS upload
+ * endpoint via the binary multipart bridge. Kept framework-free and dependency
+ * injected so the pick/upload policy is unit-testable without a real host.
+ *
+ * The interactive card uses {@link pickOSSFile} +
+ * {@link uploadPickedOSSObject} separately so it can show the selected file
+ * and retry without re-picking; this combined helper preserves the one-shot
+ * flow for callers that do not need the intermediate state.
+ */
+export async function pickAndUploadOSSObject(
+  ports: { picker: OssPickPort; uploader: OssUploadPort },
+  request: OssUploadRequest,
+): Promise<OssUploadOutcome> {
+  if (!request.bucketId) {
+    throw new OssUploadError('oss_upload_bucket_required', 'A target bucket is required.');
+  }
+  const file = await pickOSSFile(ports.picker, request);
+  if (!file) return { status: 'cancelled' };
+  const uploaded = await uploadPickedOSSObject(ports.uploader, file, request);
+  return { status: 'uploaded', ...uploaded };
 }

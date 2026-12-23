@@ -28,6 +28,7 @@ import {
   type OSSUsageProjection,
 } from './dashboard-data.ts';
 import { fdStyles } from './full-dashboard.styles.ts';
+import { OSSUploadCard } from './OSSUploadCard.tsx';
 
 type OSSPhase = 'loading' | 'ready' | 'error';
 
@@ -195,6 +196,8 @@ export function OSSRoute({ backend }: { backend: DashboardBackend }) {
           <text style={fdStyles.statLabel}>Storage</text>
         </view>
       </view>
+
+      <OSSUploadCard buckets={buckets} onUploaded={reload} />
 
       <view style={fdStyles.card}>
         <text style={fdStyles.cardTitle}>Create bucket</text>
