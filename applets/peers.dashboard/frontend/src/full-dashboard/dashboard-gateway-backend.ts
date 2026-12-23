@@ -55,16 +55,12 @@ export const PATH_DASHBOARD_INVITE_CODE_CREATE =
   '/api/v1/extensibility/dashboard/access-gates/invite-codes/create';
 export const PATH_DASHBOARD_INVITE_CODE_REVOKE =
   '/api/v1/extensibility/dashboard/access-gates/invite-codes/revoke';
-export const PATH_DASHBOARD_ADMINS =
-  '/api/v1/extensibility/dashboard/security/admins';
-export const PATH_DASHBOARD_ADMIN_CREATE =
-  '/api/v1/extensibility/dashboard/security/admins/create';
-export const PATH_DASHBOARD_ADMIN_ENABLE =
-  '/api/v1/extensibility/dashboard/security/admins/enable';
-export const PATH_DASHBOARD_ADMIN_DISABLE =
-  '/api/v1/extensibility/dashboard/security/admins/disable';
-export const PATH_DASHBOARD_ADMIN_DELETE =
-  '/api/v1/extensibility/dashboard/security/admins/delete';
+export const PATH_DASHBOARD_OWNERS =
+  '/api/v1/extensibility/dashboard/security/owners';
+export const PATH_DASHBOARD_OWNER_ADD =
+  '/api/v1/extensibility/dashboard/security/owners/add';
+export const PATH_DASHBOARD_OWNER_REMOVE =
+  '/api/v1/extensibility/dashboard/security/owners/remove';
 export const PATH_DASHBOARD_FEDERATION_LIST =
   '/api/v1/extensibility/dashboard/federation/list';
 export const PATH_DASHBOARD_FEDERATION_STATIONS =
@@ -327,25 +323,16 @@ export function createGatewayDashboardBackend(transport: GatewayTransport): Dash
       const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_INVITE_CODE_REVOKE, { id });
       return envelope.data ?? {};
     },
-    async listAdmins() {
-      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_ADMINS);
+    async listOwners() {
+      const envelope = await getDashboardEnvelope(transport, PATH_DASHBOARD_OWNERS);
       return envelope.items ?? [];
     },
-    async createAdmin(request) {
-      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ADMIN_CREATE, {
-        username: request.username,
-        password: request.password,
-        ...(request.displayName ? { display_name: request.displayName } : {}),
-      });
+    async addOwner(ptid: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_OWNER_ADD, { ptid });
       return envelope.data ?? {};
     },
-    async setAdminEnabled(id: number, enabled: boolean) {
-      const path = enabled ? PATH_DASHBOARD_ADMIN_ENABLE : PATH_DASHBOARD_ADMIN_DISABLE;
-      const envelope = await postDashboardCommand(transport, path, { id });
-      return envelope.data ?? {};
-    },
-    async deleteAdmin(id: number) {
-      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_ADMIN_DELETE, { id });
+    async removeOwner(ptid: string) {
+      const envelope = await postDashboardCommand(transport, PATH_DASHBOARD_OWNER_REMOVE, { ptid });
       return envelope.data ?? {};
     },
     async listFederations() {

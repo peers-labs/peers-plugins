@@ -32,6 +32,9 @@ import {
   PATH_DASHBOARD_OSS_BUCKETS,
   PATH_DASHBOARD_OSS_BUCKET_CREATE,
   PATH_DASHBOARD_OSS_BUCKET_DELETE,
+  PATH_DASHBOARD_OWNERS,
+  PATH_DASHBOARD_OWNER_ADD,
+  PATH_DASHBOARD_OWNER_REMOVE,
 } from './dashboard-gateway-backend.ts';
 import {
   isResetConfirmationValid,
@@ -654,4 +657,38 @@ test('OSS write commands reject denied envelopes with the server reason', async 
     /oss manage required/,
   );
   await assert.rejects(() => backend.deleteOSSBucket('b1', true), /oss manage required/);
+});
+
+test('owner roster lists via GET and add/remove post {ptid}', async () => {
+  const { transport, calls } = postTransport((options) => {
+    if (options.path === PATH_DASHBOARD_OWNERS) {
+      return { status: 200, body: { allowed: true, items: ['user:alice:1'] } };
+    }
+    return { status: 200, body: { allowed: true, data: {} } };
+  });
+  const backend = createGatewayDashboardBackend(transport);
+
+  const owners = await backend.listOwners();
+  assert.deepEqual(owners, ['user:alice:1']);
+
+  await backend.addOwner('user:bob:2');
+  await backend.removeOwner('user:alice:1');
+
+  assert.equal(calls[0].path, PATH_DASHBOARD_OWNERS);
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[1].path, PATH_DASHBOARD_OWNER_ADD);
+  assert.equal(calls[1].method, 'POST');
+  assert.deepEqual(calls[1].body, { ptid: 'user:bob:2' });
+  assert.equal(calls[2].path, PATH_DASHBOARD_OWNER_REMOVE);
+  assert.deepEqual(calls[2].body, { ptid: 'user:alice:1' });
+});
+
+test('owner remove surfaces last_owner_protected conflict', async () => {
+  const { transport } = postTransport(() => ({
+    status: 409,
+    body: { allowed: false, code: 'last_owner_protected', reason: 'last owner protected' },
+  }));
+  const backend = createGatewayDashboardBackend(transport);
+
+  await assert.rejects(() => backend.removeOwner('user:alice:1'), /last owner protected/);
 });

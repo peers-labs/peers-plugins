@@ -92,11 +92,9 @@
         "/api/v1/extensibility/dashboard/access-gates/invite-codes",
         "/api/v1/extensibility/dashboard/access-gates/invite-codes/create",
         "/api/v1/extensibility/dashboard/access-gates/invite-codes/revoke",
-        "/api/v1/extensibility/dashboard/security/admins",
-        "/api/v1/extensibility/dashboard/security/admins/create",
-        "/api/v1/extensibility/dashboard/security/admins/enable",
-        "/api/v1/extensibility/dashboard/security/admins/disable",
-        "/api/v1/extensibility/dashboard/security/admins/delete",
+        "/api/v1/extensibility/dashboard/security/owners",
+        "/api/v1/extensibility/dashboard/security/owners/add",
+        "/api/v1/extensibility/dashboard/security/owners/remove",
         "/api/v1/extensibility/dashboard/federation/list",
         "/api/v1/extensibility/dashboard/federation/stations",
         "/api/v1/extensibility/dashboard/federation/create",
@@ -152,8 +150,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:398bcf3212caa1ef6e996c36fc44233b9e573f9dcf57f0cc167079d2ce293f1a",
-      "main.web.bundle": "sha256:ba4d66e5ea55ac8227996f2fb94c8a6e218f16eb35d25a01c646110a7e6b5fe4"
+      "main.lynx.bundle": "sha256:e05bf81b5ffa6947bf761593fb260a93a0c7447b1b9c9da1a239815e984c37ff",
+      "main.web.bundle": "sha256:3efb64b0e1c4b5603ecd325c49c16a287d9a90e88945693241d3725e4cc4c7b5"
     }
   }
 }
