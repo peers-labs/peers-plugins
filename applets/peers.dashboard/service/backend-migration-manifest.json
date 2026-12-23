@@ -1,7 +1,7 @@
 {
   "schema": "peers.dashboard.backend-migration/v1",
-  "sourceCommit": "e7c6cb1fcfa3acf3294badc2f856ed26cba0ba4d",
-  "sourceCommitMessage": "fix(desktop): unify applets under extensions and restore rail entry switch",
+  "sourceCommit": "66ada21344d675b41add91ca41612fb98bea3cdc",
+  "sourceCommitMessage": "Merge pull request #104 from shuxian/feat/dashboard-owner-stack",
   "sourcePath": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app/subserver/dashboard",
   "targetPath": "/Users/bytedance/Documents/Projects/peers-touch/peers-plugins/applets/peers.dashboard/service/station-bundled/dashboard",
   "configSample": {
