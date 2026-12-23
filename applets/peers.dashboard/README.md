@@ -19,6 +19,68 @@
 - `contracts/` — current HTTP contract notes and migration boundaries.
 - `docs/` — plugin migration and runtime decision index.
 
+## Architecture
+
+`peers.dashboard` is a thin, multi-host Lynx client over a thick Station data and control plane. The frontend is the only shipped Dashboard form; all authentication, authorization, signing, persistence, and cross-subsystem orchestration live in the Station Go process. The Station container runs the Station binary and PostgreSQL only — it does not host or embed the frontend bundle.
+
+### Runtime topology
+
+```text
+Host layer (Desktop Tauri lynx-web · Web lynx-web · Android/iOS Lynx-native)
+  loads main.web.bundle / main.lynx.bundle
+  applet-sdk bridge "peers-touch.applet.bridge/1.0.0"
+  - manifest capability + allowed-path allowlist
+  - per-applet sandbox file root
+  - session JWT -> short-lived, scope-bound D15 delegation token
+        |  invoke / file.pick / network.uploadBinary
+        v
+Station process (single Go binary, same module)
+  extensibility/gateway (D15): verify delegation, owner check, scope enforcement
+    hertzadapter/dashboard_*.go  --interface ports--> dashboard/application
+                                                         -> domain / infrastructure
+  dashboard SubServer (DDD): handler / application / domain / infrastructure
+  sibling SubServers: actor_identity, oss, ai, relay, federation, access gates
+        |
+        v
+  PostgreSQL (pgvector) + local OSS/file storage
+```
+
+The distribution container (`tooling/distribution/docker-compose.yml` in peers-touch) starts only `pgvector/pgvector:pg16` and the `${PEERS_STATION_IMAGE}` Station image. The bundles are consumed by the host runtimes, not served by the container.
+
+### Repository responsibilities
+
+- **peers-touch (authoritative source and build authority)**
+  - Go data plane: `apps/station/app/subserver/dashboard` (DDD layers), registered as the `dashboard` SubServer in `apps/station/app/main.go` and compiled into the Station image.
+  - Gateway adapters: `apps/station/app/subserver/extensibility/gateway/hertzadapter/dashboard_*.go`, which expose `/api/v1/extensibility/dashboard/*` and call the same dashboard application services.
+  - Shared UI low-level packages and SDK: `packages/ui/tokens`, `packages/ui/contracts`, `packages/ui/semantics`, `packages/ui/web` (`@peers-touch/ui`), `packages/ui/lynx` (`@peers-touch/ui-lynx`), and `packages/applet-sdk`.
+- **peers-plugins (this repository, the applet package)**
+  - The ReactLynx client under [`frontend/`](./frontend/) with the 15 routes and its node:test suite.
+  - [`applet.manifest.json`](./applet.manifest.json) declares the four targets, bridge protocol, permissions, and `admin.dashboard.*` capabilities.
+  - [`service/station-bundled/dashboard/`](./service/station-bundled/dashboard/) is a frozen source-ownership snapshot. It is not an independently buildable module and is not compiled by this repository; the peers-touch Station module remains the build authority.
+
+### Request and trust flow
+
+Every privileged call follows the same path. The UI calls an `@peers-touch/applet-sdk` capability; the host bridge validates the action against the manifest allowlist and the sandbox; for the `plugin-gateway` service the host exchanges the user session JWT for a short-TTL delegation token bound to the kernel installation and the requested scope; the Station gateway verifies that token, checks platform-owner membership (admin PTID seed plus the owner catalog file, re-read on change), and enforces the capability scope before reaching the dashboard application service. Signature verification and authorization always run in Station. The applet never receives a long-lived Station credential or a native file path.
+
+Binary uploads use the host-mediated `network.uploadBinary` action, which reads the picked sandbox file as raw bytes and posts `multipart/form-data` to `/api/v1/extensibility/dashboard/oss/upload`, preserving images and other binary content without UTF-8 re-encoding.
+
+### Coupling map
+
+| Seam | Coupling | Boundary mechanism |
+| --- | --- | --- |
+| Design tokens | Low | Single source `@peers-touch/ui-tokens`; `@peers-touch/ui-lynx` depends on tokens/contracts/semantics via workspace links; the applet imports only `@peers-touch/ui-lynx/tokens` |
+| Applet <-> host bridge | Low-medium | Versioned bridge protocol plus manifest permissions and allowed paths; host owns the trust boundary |
+| Frontend <-> Station API | Medium | HTTP/JSON contract plus TypeScript types; path constants are mirrored in TypeScript and Go and checked by tests/parity gates |
+| Gateway <-> dashboard core | Logical low / physical medium-high | Gateway fields are interface ports (`DashboardQuery`, `DashboardOSS`, ...) with injectable fakes; production adapters live in the same Go module and call application services in-process (no network hop) |
+| peers-plugins <-> peers-touch source | Low in dev / high at release | `link-peers-source.mjs` symlinks source for development; release builds still rely on the frozen Go snapshot and a parity check until semver source consumption is wired |
+| Container <-> frontend | Very low | The container runs only Station and PostgreSQL; no embedded UI assets |
+
+### Known structural boundaries
+
+- Two HTTP surfaces currently coexist: the applet uses the D15 gateway `/api/v1/extensibility/dashboard/*`, while the dashboard SubServer's own `/dashboard/api/*` data routes remain for provisioning/smoke tooling. Both share the same application services; converging on the gateway surface is the intended direction.
+- The `service/station-bundled` Go snapshot can drift from the authoritative peers-touch tree; `scripts/verify-source-parity.mjs` quantifies this and the snapshot is realigned only after the backend change lands on the integration branch.
+- The bridge contract and Desktop implementation are complete, but the Mobile applet capability bridge is not implemented yet, so the Android/iOS targets are declared in the manifest but not fully closed on device.
+
 ## Verification
 
 From the peers-plugins repository root:
