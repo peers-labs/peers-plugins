@@ -150,8 +150,8 @@
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:e05bf81b5ffa6947bf761593fb260a93a0c7447b1b9c9da1a239815e984c37ff",
-      "main.web.bundle": "sha256:3efb64b0e1c4b5603ecd325c49c16a287d9a90e88945693241d3725e4cc4c7b5"
+      "main.lynx.bundle": "sha256:bf7bdd37f91c36193df7c62eea303a6188c06911adee150f53bc30d5ba5bfdc0",
+      "main.web.bundle": "sha256:95dd08f6b8acbb1150c98cd101339606d1223d289731edde318b1de1cf0f1540"
     }
   }
 }
