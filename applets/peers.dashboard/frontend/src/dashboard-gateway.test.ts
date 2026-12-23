@@ -19,11 +19,13 @@ import type { AddressInfo } from 'node:net';
 
 import {
   GatewayError,
+  installPolicy,
   loadDashboard,
   mapPolicyToRow,
   revokeGrant,
   trustLabelFromTier,
   uninstallPolicy,
+  PATH_INSTALL,
   PATH_OVERVIEW,
   PATH_PLUGINS,
   PATH_REVOCATIONS,
@@ -218,6 +220,109 @@ test('actions send the exact revoke/uninstall contracts', async () => {
 
   await assert.rejects(revokeGrant(transport, {}), /target is required/);
   await assert.rejects(uninstallPolicy(transport, { pluginId: '' }), /pluginId is required/);
+});
+
+test('installPolicy POSTs the exact /plugins/install identity contract', async () => {
+  const transport = jsonTransport((path) => {
+    if (path === PATH_INSTALL) {
+      return {
+        status: 200,
+        body: {
+          allowed: true,
+          installed: {
+            pluginId: 'peers.newtool',
+            pluginVersion: '1.2.3',
+            installationId: 'inst-new',
+          },
+        },
+      };
+    }
+    return { status: 404, body: { allowed: false, code: 'not_found' } };
+  });
+
+  const result = await installPolicy(transport, {
+    pluginId: 'peers.newtool',
+    pluginVersion: '1.2.3',
+    installationId: 'inst-new',
+  });
+  assert.equal(result.allowed, true);
+  assert.equal(result.installed?.pluginId, 'peers.newtool');
+  assert.equal(transport.calls[0].path, PATH_INSTALL);
+  assert.equal(transport.calls[0].method, 'POST');
+  assert.deepEqual(transport.calls[0].body, {
+    pluginId: 'peers.newtool',
+    pluginVersion: '1.2.3',
+    installationId: 'inst-new',
+  });
+
+  // Optional identity fields default to empty strings, matching the
+  // uninstall client; the Station performs the authoritative validation.
+  await installPolicy(transport, { pluginId: 'peers.minimal' });
+  assert.deepEqual(transport.calls[1].body, {
+    pluginId: 'peers.minimal',
+    pluginVersion: '',
+    installationId: '',
+  });
+
+  await assert.rejects(installPolicy(transport, { pluginId: '' }), /pluginId is required/);
+  // Fail-fast must not touch the transport.
+  assert.equal(transport.calls.length, 2);
+});
+
+test('installPolicy normalizes 403 to denied with the server reason', async () => {
+  const transport = jsonTransport(() => ({
+    status: 403,
+    body: {
+      allowed: false,
+      code: 'role_forbidden',
+      errorCode: 7,
+      reason: 'owner/admin role required for host registration',
+    },
+  }));
+
+  await assert.rejects(
+    installPolicy(transport, { pluginId: 'peers.newtool', pluginVersion: '1.2.3', installationId: 'i' }),
+    (error: unknown) =>
+      error instanceof GatewayError &&
+      error.kind === 'denied' &&
+      error.status === 403 &&
+      error.code === 'role_forbidden' &&
+      error.message === 'owner/admin role required for host registration',
+  );
+});
+
+test('installPolicy normalizes 400 invalid_policy and 500 persist failures', async () => {
+  const invalidPolicy = jsonTransport(() => ({
+    status: 400,
+    body: {
+      allowed: false,
+      code: 'invalid_policy',
+      reason: 'pluginVersion required (<=64 chars)',
+    },
+  }));
+  await assert.rejects(
+    installPolicy(invalidPolicy, { pluginId: 'p.x', pluginVersion: '', installationId: 'i' }),
+    (error: unknown) =>
+      error instanceof GatewayError &&
+      error.kind === 'unavailable' &&
+      error.status === 400 &&
+      error.code === 'invalid_policy' &&
+      /pluginVersion required/.test(error.message),
+  );
+
+  const persistFailed = jsonTransport(() => ({
+    status: 500,
+    body: { allowed: false, code: 'policy_persist_failed', reason: 'catalog write failed' },
+  }));
+  await assert.rejects(
+    installPolicy(persistFailed, { pluginId: 'p.x', pluginVersion: '1.0.0', installationId: 'i' }),
+    (error: unknown) =>
+      error instanceof GatewayError &&
+      error.kind === 'unavailable' &&
+      error.status === 500 &&
+      error.code === 'policy_persist_failed' &&
+      /catalog write failed/.test(error.message),
+  );
 });
 
 // ---- Real loopback socket Journey -----------------------------------------

@@ -1,0 +1,1553 @@
+{
+  "schema": "peers.dashboard.backend-migration/v1",
+  "sourceCommit": "66ada21344d675b41add91ca41612fb98bea3cdc",
+  "sourceCommitMessage": "Merge pull request #104 from shuxian/feat/dashboard-owner-stack",
+  "sourcePath": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app/subserver/dashboard",
+  "targetPath": "/Users/bytedance/Documents/Projects/peers-touch/peers-plugins/applets/peers.dashboard/service/station-bundled/dashboard",
+  "configSample": {
+    "source": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app/conf/sub_dashboard.yml",
+    "target": "/Users/bytedance/Documents/Projects/peers-touch/peers-plugins/applets/peers.dashboard/service/station-bundled/sub_dashboard.yml.example",
+    "note": "原样复制；含 enable/local_only/jwt_secret/session_ttl/super_user/allowed_dids 键"
+  },
+  "goModule": {
+    "goModPath": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app/go.mod",
+    "module": "github.com/peers-labs/peers-touch/station/app",
+    "goVersion": "1.26.0",
+    "buildAuthority": "复制快照不含 go.mod；真实编译/测试仍在 peers-social 该 module 内完成"
+  },
+  "status": "SOURCE_IMPORTED_STATION_MODULE_STILL_AUTHORITATIVE",
+  "importRules": {
+    "rewroteImports": false,
+    "preservedPackageNames": true,
+    "excluded": [
+      "web/ (导入时前端曾单独迁入 applets/peers.dashboard/web 作为 React/antd 副本；该目录后已删除，ReactLynx applet 的 frontend/ 是唯一 Dashboard 形态)",
+      "**/dist",
+      "**/node_modules",
+      ".DS_Store",
+      "*.tmp/*.swp/*~"
+    ],
+    "treeDiffVerification": "rsync 后 diff -rq（排除 web/dist/node_modules/.DS_Store）与源完全一致"
+  },
+  "packages": {
+    "total": {
+      "goFiles": 42,
+      "goLines": 11793,
+      "testFiles": 13,
+      "testFunctions": 90
+    },
+    "root": {
+      "goFiles": 17,
+      "goLines": 4642,
+      "testFiles": 7,
+      "testFunctions": 17
+    },
+    "application": {
+      "goFiles": 9,
+      "goLines": 2736,
+      "testFiles": 2,
+      "testFunctions": 45
+    },
+    "domain": {
+      "goFiles": 6,
+      "goLines": 934,
+      "testFiles": 1,
+      "testFunctions": 2
+    },
+    "infrastructure": {
+      "goFiles": 10,
+      "goLines": 3481,
+      "testFiles": 3,
+      "testFunctions": 26
+    }
+  },
+  "mount": {
+    "stationMainGo": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app/main.go",
+    "registration": "server.WithSubServer(\"dashboard\", dashboard.NewDashboardSubServer) 与 clusterreadiness.SharedPostgres(\"dashboard\")",
+    "registrationLines": [
+      168,
+      169,
+      170,
+      171,
+      172
+    ],
+    "subserverLifecycleFile": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app/subserver/dashboard/subserver.go",
+    "note": "app 根目录不存在 subserver.go；SubServer 生命周期实现位于 subserver/dashboard/subserver.go，main.go 仅做 WithSubServer 注册"
+  },
+  "embed": {
+    "file": "embed.go",
+    "directiveLine": 23,
+    "directive": "//go:embed web/dist",
+    "embeddedPath": "web/dist",
+    "staticRoutes": [
+      {
+        "id": "dashboard-assets",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard/assets/*filepath",
+        "handler": "handleStaticAsset",
+        "sourceFile": "embed.go",
+        "line": 30
+      },
+      {
+        "id": "dashboard-favicon",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard/favicon.ico",
+        "handler": "handleStaticFile",
+        "sourceFile": "embed.go",
+        "line": 32
+      },
+      {
+        "id": "dashboard-spa",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard/*filepath",
+        "handler": "handleSPAFallback",
+        "sourceFile": "embed.go",
+        "line": 34
+      },
+      {
+        "id": "dashboard-root",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard",
+        "handler": "handleSPAFallback",
+        "sourceFile": "embed.go",
+        "line": 36
+      }
+    ],
+    "fact": "go:embed 与已构建的 web/dist 仍在 peers-social 源仓；本次按要求排除 web/，快照中的 embed.go 在 peers-plugins 内缺少可 embed 目录，不能独立编译，属预期"
+  },
+  "routes": {
+    "apiRegistrationCount": 99,
+    "staticRegistrationCount": 4,
+    "totalHandlerEntries": 103,
+    "uniquePathCount": 94,
+    "methodConvention": "除登录与静态资源外，/dashboard/api/** 大量使用 server.POST 承载动作式 RPC；REST 风格 GET/POST/PATCH/DELETE 集中在 handler.go",
+    "constants": [
+      {
+        "name": "routeLogin",
+        "path": "/dashboard/api/auth/login",
+        "sourceFile": "handler.go",
+        "line": 42
+      },
+      {
+        "name": "routeLogout",
+        "path": "/dashboard/api/auth/logout",
+        "sourceFile": "handler.go",
+        "line": 43
+      },
+      {
+        "name": "routeMe",
+        "path": "/dashboard/api/auth/me",
+        "sourceFile": "handler.go",
+        "line": 44
+      },
+      {
+        "name": "routeChangePassword",
+        "path": "/dashboard/api/auth/change-password",
+        "sourceFile": "handler.go",
+        "line": 45
+      },
+      {
+        "name": "routeOverviewStats",
+        "path": "/dashboard/api/overview/stats",
+        "sourceFile": "handler.go",
+        "line": 48
+      },
+      {
+        "name": "routeOverviewRecentActors",
+        "path": "/dashboard/api/overview/recent-actors",
+        "sourceFile": "handler.go",
+        "line": 49
+      },
+      {
+        "name": "routeOverviewRecentAudit",
+        "path": "/dashboard/api/overview/recent-audit-logs",
+        "sourceFile": "handler.go",
+        "line": 50
+      },
+      {
+        "name": "routeActors",
+        "path": "/dashboard/api/actors",
+        "sourceFile": "handler.go",
+        "line": 53
+      },
+      {
+        "name": "routeActorDetail",
+        "path": "/dashboard/api/actors/:ptid",
+        "sourceFile": "handler.go",
+        "line": 54
+      },
+      {
+        "name": "routeActorSessions",
+        "path": "/dashboard/api/actors/:ptid/sessions",
+        "sourceFile": "handler.go",
+        "line": 55
+      },
+      {
+        "name": "routeActorResetPassword",
+        "path": "/dashboard/api/actors/:ptid/reset-password",
+        "sourceFile": "handler.go",
+        "line": 56
+      },
+      {
+        "name": "routeActorRevokeSession",
+        "path": "/dashboard/api/actors/:ptid/sessions/:sid/revoke",
+        "sourceFile": "handler.go",
+        "line": 57
+      },
+      {
+        "name": "routeAdmins",
+        "path": "/dashboard/api/admins",
+        "sourceFile": "handler.go",
+        "line": 60
+      },
+      {
+        "name": "routeAdminDisable",
+        "path": "/dashboard/api/admins/:id/disable",
+        "sourceFile": "handler.go",
+        "line": 61
+      },
+      {
+        "name": "routeAdminEnable",
+        "path": "/dashboard/api/admins/:id/enable",
+        "sourceFile": "handler.go",
+        "line": 62
+      },
+      {
+        "name": "routeAdminDelete",
+        "path": "/dashboard/api/admins/:id",
+        "sourceFile": "handler.go",
+        "line": 63
+      },
+      {
+        "name": "routeAuditLogs",
+        "path": "/dashboard/api/audit-logs",
+        "sourceFile": "handler.go",
+        "line": 66
+      },
+      {
+        "name": "routeAccessPolicy",
+        "path": "/dashboard/api/access-gates/policy",
+        "sourceFile": "handler.go",
+        "line": 69
+      },
+      {
+        "name": "routeAccessInviteCodes",
+        "path": "/dashboard/api/access-gates/invite-codes",
+        "sourceFile": "handler.go",
+        "line": 70
+      },
+      {
+        "name": "routeAccessInviteCode",
+        "path": "/dashboard/api/access-gates/invite-codes/:id",
+        "sourceFile": "handler.go",
+        "line": 71
+      },
+      {
+        "name": "routeRelayConnectionMaterial",
+        "path": "/dashboard/api/relay/connection-material",
+        "sourceFile": "handler.go",
+        "line": 74
+      },
+      {
+        "name": "routeRelayAttachments",
+        "path": "/dashboard/api/relay/attachments",
+        "sourceFile": "handler.go",
+        "line": 75
+      },
+      {
+        "name": "routeRelayAttachment",
+        "path": "/dashboard/api/relay/attachments/:id",
+        "sourceFile": "handler.go",
+        "line": 76
+      },
+      {
+        "name": "routeRelayAttachmentRetry",
+        "path": "/dashboard/api/relay/attachments/:id/retry",
+        "sourceFile": "handler.go",
+        "line": 77
+      },
+      {
+        "name": "routeSystemInfo",
+        "path": "/dashboard/api/system/info",
+        "sourceFile": "handler.go",
+        "line": 80
+      },
+      {
+        "name": "routeSystemRoutes",
+        "path": "/dashboard/api/system/routes",
+        "sourceFile": "handler.go",
+        "line": 81
+      },
+      {
+        "name": "routeSystemSubservers",
+        "path": "/dashboard/api/system/subservers",
+        "sourceFile": "handler.go",
+        "line": 82
+      },
+      {
+        "name": "routePeersSessions",
+        "path": "/dashboard/api/sessions/active",
+        "sourceFile": "handler.go",
+        "line": 85
+      },
+      {
+        "name": "routePeersRevokeSession",
+        "path": "/dashboard/api/sessions/:ptid/:sid/revoke",
+        "sourceFile": "handler.go",
+        "line": 86
+      },
+      {
+        "name": "routeDashboardSessions",
+        "path": "/dashboard/api/dashboard-sessions",
+        "sourceFile": "handler.go",
+        "line": 89
+      },
+      {
+        "name": "routeDashboardRevokeSession",
+        "path": "/dashboard/api/dashboard-sessions/:sid/revoke",
+        "sourceFile": "handler.go",
+        "line": 90
+      },
+      {
+        "name": "routeFriendChatStats",
+        "path": "/dashboard/api/chat/friend/stats",
+        "sourceFile": "handler.go",
+        "line": 93
+      },
+      {
+        "name": "routeStorageInfo",
+        "path": "/dashboard/api/storage/info",
+        "sourceFile": "handler.go",
+        "line": 96
+      },
+      {
+        "name": "routeNodes",
+        "path": "/dashboard/api/nodes",
+        "sourceFile": "handler.go",
+        "line": 97
+      },
+      {
+        "name": "routeOSSBuckets",
+        "path": "/dashboard/api/oss/buckets",
+        "sourceFile": "handler.go",
+        "line": 103
+      },
+      {
+        "name": "routeOSSBucketDetail",
+        "path": "/dashboard/api/oss/buckets/:id",
+        "sourceFile": "handler.go",
+        "line": 104
+      },
+      {
+        "name": "routeOSSBucketObjects",
+        "path": "/dashboard/api/oss/buckets/:id/objects",
+        "sourceFile": "handler.go",
+        "line": 105
+      },
+      {
+        "name": "routeOSSBucketUpload",
+        "path": "/dashboard/api/oss/buckets/:id/upload",
+        "sourceFile": "handler.go",
+        "line": 106
+      },
+      {
+        "name": "routeOSSObjects",
+        "path": "/dashboard/api/oss/objects",
+        "sourceFile": "handler.go",
+        "line": 107
+      },
+      {
+        "name": "routeOSSObjectDetail",
+        "path": "/dashboard/api/oss/objects/:id",
+        "sourceFile": "handler.go",
+        "line": 108
+      },
+      {
+        "name": "routeOSSAudit",
+        "path": "/dashboard/api/oss/audit",
+        "sourceFile": "handler.go",
+        "line": 109
+      },
+      {
+        "name": "routeOSSUsage",
+        "path": "/dashboard/api/oss/usage",
+        "sourceFile": "handler.go",
+        "line": 110
+      },
+      {
+        "name": "routeOSSFedMe",
+        "path": "/dashboard/api/oss/federation/me",
+        "sourceFile": "handler.go",
+        "line": 111
+      },
+      {
+        "name": "routeOSSFedPeers",
+        "path": "/dashboard/api/oss/federation/peers",
+        "sourceFile": "handler.go",
+        "line": 112
+      },
+      {
+        "name": "routeOSSFedPeerPin",
+        "path": "/dashboard/api/oss/federation/peers/:id/pin",
+        "sourceFile": "handler.go",
+        "line": 113
+      },
+      {
+        "name": "routeOSSFedPeerUnpin",
+        "path": "/dashboard/api/oss/federation/peers/:id/unpin",
+        "sourceFile": "handler.go",
+        "line": 114
+      },
+      {
+        "name": "routeOSSFedPeerForget",
+        "path": "/dashboard/api/oss/federation/peers/:id",
+        "sourceFile": "handler.go",
+        "line": 115
+      },
+      {
+        "name": "routeOSSFedRotate",
+        "path": "/dashboard/api/oss/federation/rotate-local-key",
+        "sourceFile": "handler.go",
+        "line": 116
+      },
+      {
+        "name": "routeOSSWorkers",
+        "path": "/dashboard/api/oss/workers",
+        "sourceFile": "handler.go",
+        "line": 117
+      }
+    ],
+    "registrations": [
+      {
+        "id": "dashboard-login",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/auth/login",
+        "handler": "handleLogin",
+        "sourceFile": "handler.go",
+        "line": 152
+      },
+      {
+        "id": "dashboard-logout",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/auth/logout",
+        "handler": "handleLogout",
+        "sourceFile": "handler.go",
+        "line": 154
+      },
+      {
+        "id": "dashboard-me",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/auth/me",
+        "handler": "handleMe",
+        "sourceFile": "handler.go",
+        "line": 156
+      },
+      {
+        "id": "dashboard-change-password",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/auth/change-password",
+        "handler": "handleChangePassword",
+        "sourceFile": "handler.go",
+        "line": 158
+      },
+      {
+        "id": "dashboard-overview-stats",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/overview/stats",
+        "handler": "handleOverviewStats",
+        "sourceFile": "handler.go",
+        "line": 162
+      },
+      {
+        "id": "dashboard-overview-recent-actors",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/overview/recent-actors",
+        "handler": "handleRecentActors",
+        "sourceFile": "handler.go",
+        "line": 164
+      },
+      {
+        "id": "dashboard-overview-recent-audit",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/overview/recent-audit-logs",
+        "handler": "handleRecentAuditLogs",
+        "sourceFile": "handler.go",
+        "line": 166
+      },
+      {
+        "id": "dashboard-list-actors",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/actors",
+        "handler": "handleListActors",
+        "sourceFile": "handler.go",
+        "line": 170
+      },
+      {
+        "id": "dashboard-get-actor",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/actors/:ptid",
+        "handler": "handleGetActor",
+        "sourceFile": "handler.go",
+        "line": 172
+      },
+      {
+        "id": "dashboard-actor-sessions",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/actors/:ptid/sessions",
+        "handler": "handleGetActorSessions",
+        "sourceFile": "handler.go",
+        "line": 174
+      },
+      {
+        "id": "dashboard-actor-reset-password",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/actors/:ptid/reset-password",
+        "handler": "handleResetActorPassword",
+        "sourceFile": "handler.go",
+        "line": 176
+      },
+      {
+        "id": "dashboard-actor-revoke-session",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/actors/:ptid/sessions/:sid/revoke",
+        "handler": "handleRevokeActorSession",
+        "sourceFile": "handler.go",
+        "line": 178
+      },
+      {
+        "id": "dashboard-create-admin",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/admins",
+        "handler": "handleCreateAdmin",
+        "sourceFile": "handler.go",
+        "line": 182
+      },
+      {
+        "id": "dashboard-list-admins",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/admins",
+        "handler": "handleListAdmins",
+        "sourceFile": "handler.go",
+        "line": 184
+      },
+      {
+        "id": "dashboard-disable-admin",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/admins/:id/disable",
+        "handler": "handleDisableAdmin",
+        "sourceFile": "handler.go",
+        "line": 186
+      },
+      {
+        "id": "dashboard-enable-admin",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/admins/:id/enable",
+        "handler": "handleEnableAdmin",
+        "sourceFile": "handler.go",
+        "line": 188
+      },
+      {
+        "id": "dashboard-delete-admin",
+        "kind": "Typed",
+        "method": "DELETE",
+        "path": "/dashboard/api/admins/:id",
+        "handler": "handleDeleteAdmin",
+        "sourceFile": "handler.go",
+        "line": 190
+      },
+      {
+        "id": "dashboard-audit-logs",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/audit-logs",
+        "handler": "handleAuditLogs",
+        "sourceFile": "handler.go",
+        "line": 194
+      },
+      {
+        "id": "dashboard-access-policy-get",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/access-gates/policy",
+        "handler": "handleGetAccessPolicy",
+        "sourceFile": "handler.go",
+        "line": 198
+      },
+      {
+        "id": "dashboard-access-policy-update",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/access-gates/policy",
+        "handler": "handleUpdateAccessPolicy",
+        "sourceFile": "handler.go",
+        "line": 200
+      },
+      {
+        "id": "dashboard-access-invite-codes-list",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/access-gates/invite-codes",
+        "handler": "handleListInviteCodes",
+        "sourceFile": "handler.go",
+        "line": 202
+      },
+      {
+        "id": "dashboard-access-invite-codes-create",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/access-gates/invite-codes",
+        "handler": "handleCreateInviteCode",
+        "sourceFile": "handler.go",
+        "line": 204
+      },
+      {
+        "id": "dashboard-access-invite-code-revoke",
+        "kind": "Typed",
+        "method": "DELETE",
+        "path": "/dashboard/api/access-gates/invite-codes/:id",
+        "handler": "handleRevokeInviteCode",
+        "sourceFile": "handler.go",
+        "line": 206
+      },
+      {
+        "id": "dashboard-relay-connection-material",
+        "kind": "StrictTyped",
+        "method": "POST",
+        "path": "/dashboard/api/relay/connection-material",
+        "handler": "handleIssueRelayConnectionMaterial",
+        "sourceFile": "handler.go",
+        "line": 210
+      },
+      {
+        "id": "dashboard-relay-attachments-list",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/relay/attachments",
+        "handler": "handleListRelayAttachments",
+        "sourceFile": "handler.go",
+        "line": 218
+      },
+      {
+        "id": "dashboard-relay-attachments-import",
+        "kind": "StrictTyped",
+        "method": "POST",
+        "path": "/dashboard/api/relay/attachments",
+        "handler": "handleImportRelayAttachment",
+        "sourceFile": "handler.go",
+        "line": 225
+      },
+      {
+        "id": "dashboard-relay-attachment-delete",
+        "kind": "Typed",
+        "method": "DELETE",
+        "path": "/dashboard/api/relay/attachments/:id",
+        "handler": "handleDeleteRelayAttachment",
+        "sourceFile": "handler.go",
+        "line": 232
+      },
+      {
+        "id": "dashboard-relay-attachment-retry",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/relay/attachments/:id/retry",
+        "handler": "handleRetryRelayAttachment",
+        "sourceFile": "handler.go",
+        "line": 239
+      },
+      {
+        "id": "dashboard-system-info",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/system/info",
+        "handler": "handleSystemInfo",
+        "sourceFile": "handler.go",
+        "line": 248
+      },
+      {
+        "id": "dashboard-system-routes",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/system/routes",
+        "handler": "handleSystemRoutes",
+        "sourceFile": "handler.go",
+        "line": 250
+      },
+      {
+        "id": "dashboard-system-subservers",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/system/subservers",
+        "handler": "handleSystemSubservers",
+        "sourceFile": "handler.go",
+        "line": 252
+      },
+      {
+        "id": "dashboard-peers-sessions",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/sessions/active",
+        "handler": "handleGetActivePeersSessions",
+        "sourceFile": "handler.go",
+        "line": 256
+      },
+      {
+        "id": "dashboard-peers-revoke-session",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/sessions/:ptid/:sid/revoke",
+        "handler": "handleRevokePeersSession",
+        "sourceFile": "handler.go",
+        "line": 258
+      },
+      {
+        "id": "dashboard-admin-sessions",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/dashboard-sessions",
+        "handler": "handleDashboardSessions",
+        "sourceFile": "handler.go",
+        "line": 262
+      },
+      {
+        "id": "dashboard-admin-revoke-session",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/dashboard-sessions/:sid/revoke",
+        "handler": "handleRevokeDashboardSession",
+        "sourceFile": "handler.go",
+        "line": 264
+      },
+      {
+        "id": "dashboard-friend-chat-stats",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/chat/friend/stats",
+        "handler": "handleFriendChatStats",
+        "sourceFile": "handler.go",
+        "line": 268
+      },
+      {
+        "id": "dashboard-storage-info",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/storage/info",
+        "handler": "handleStorageInfo",
+        "sourceFile": "handler.go",
+        "line": 272
+      },
+      {
+        "id": "dashboard-nodes",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/nodes",
+        "handler": "handleNodes",
+        "sourceFile": "handler.go",
+        "line": 276
+      },
+      {
+        "id": "dashboard-oss-buckets",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/buckets",
+        "handler": "handleOSSListBuckets",
+        "sourceFile": "handler.go",
+        "line": 280
+      },
+      {
+        "id": "dashboard-oss-bucket-create",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/oss/buckets",
+        "handler": "handleOSSCreateBucket",
+        "sourceFile": "handler.go",
+        "line": 282
+      },
+      {
+        "id": "dashboard-oss-bucket-detail",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/buckets/:id",
+        "handler": "handleOSSGetBucket",
+        "sourceFile": "handler.go",
+        "line": 284
+      },
+      {
+        "id": "dashboard-oss-bucket-update",
+        "kind": "Typed",
+        "method": "PATCH",
+        "path": "/dashboard/api/oss/buckets/:id",
+        "handler": "handleOSSUpdateBucket",
+        "sourceFile": "handler.go",
+        "line": 286
+      },
+      {
+        "id": "dashboard-oss-bucket-delete",
+        "kind": "Typed",
+        "method": "DELETE",
+        "path": "/dashboard/api/oss/buckets/:id",
+        "handler": "handleOSSDeleteBucket",
+        "sourceFile": "handler.go",
+        "line": 288
+      },
+      {
+        "id": "dashboard-oss-bucket-objects",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/buckets/:id/objects",
+        "handler": "handleOSSListBucketObjects",
+        "sourceFile": "handler.go",
+        "line": 290
+      },
+      {
+        "id": "dashboard-oss-bucket-upload",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/dashboard/api/oss/buckets/:id/upload",
+        "handler": "handleOSSAdminUpload",
+        "sourceFile": "handler.go",
+        "line": 296
+      },
+      {
+        "id": "dashboard-oss-objects",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/objects",
+        "handler": "handleOSSListObjects",
+        "sourceFile": "handler.go",
+        "line": 298
+      },
+      {
+        "id": "dashboard-oss-object-detail",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/objects/:id",
+        "handler": "handleOSSGetObject",
+        "sourceFile": "handler.go",
+        "line": 300
+      },
+      {
+        "id": "dashboard-oss-object-patch",
+        "kind": "Typed",
+        "method": "PATCH",
+        "path": "/dashboard/api/oss/objects/:id",
+        "handler": "handleOSSAdminPatchObject",
+        "sourceFile": "handler.go",
+        "line": 302
+      },
+      {
+        "id": "dashboard-oss-object-delete",
+        "kind": "Typed",
+        "method": "DELETE",
+        "path": "/dashboard/api/oss/objects/:id",
+        "handler": "handleOSSAdminDeleteObject",
+        "sourceFile": "handler.go",
+        "line": 304
+      },
+      {
+        "id": "dashboard-oss-audit",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/audit",
+        "handler": "handleOSSListAudit",
+        "sourceFile": "handler.go",
+        "line": 306
+      },
+      {
+        "id": "dashboard-oss-usage",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/usage",
+        "handler": "handleOSSUsage",
+        "sourceFile": "handler.go",
+        "line": 308
+      },
+      {
+        "id": "dashboard-oss-fed-me",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/federation/me",
+        "handler": "handleOSSFederationMe",
+        "sourceFile": "handler.go",
+        "line": 310
+      },
+      {
+        "id": "dashboard-oss-fed-peers",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/federation/peers",
+        "handler": "handleOSSFederationPeers",
+        "sourceFile": "handler.go",
+        "line": 312
+      },
+      {
+        "id": "dashboard-oss-fed-peer-pin",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/oss/federation/peers/:id/pin",
+        "handler": "handleOSSFederationPinPeer",
+        "sourceFile": "handler.go",
+        "line": 314
+      },
+      {
+        "id": "dashboard-oss-fed-peer-unpin",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/oss/federation/peers/:id/unpin",
+        "handler": "handleOSSFederationUnpinPeer",
+        "sourceFile": "handler.go",
+        "line": 316
+      },
+      {
+        "id": "dashboard-oss-fed-rotate",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/oss/federation/rotate-local-key",
+        "handler": "handleOSSFederationRotateLocalKey",
+        "sourceFile": "handler.go",
+        "line": 318
+      },
+      {
+        "id": "dashboard-oss-fed-peer-forget",
+        "kind": "Typed",
+        "method": "DELETE",
+        "path": "/dashboard/api/oss/federation/peers/:id",
+        "handler": "handleOSSFederationForgetPeer",
+        "sourceFile": "handler.go",
+        "line": 320
+      },
+      {
+        "id": "dashboard-oss-workers",
+        "kind": "Typed",
+        "method": "GET",
+        "path": "/dashboard/api/oss/workers",
+        "handler": "handleOSSListWorkers",
+        "sourceFile": "handler.go",
+        "line": 322
+      },
+      {
+        "id": "dashboard-ai-cli-profile-default",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/cli/profile/default",
+        "handler": "aiEndpoint -> port.SetCLIProfileDefault",
+        "sourceFile": "handler_ai.go",
+        "line": 95
+      },
+      {
+        "id": "dashboard-ai-model-verify",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/model/verify",
+        "handler": "aiEndpoint -> port.VerifyModel",
+        "sourceFile": "handler_ai.go",
+        "line": 99
+      },
+      {
+        "id": "dashboard-ai-provider-list",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider/list",
+        "handler": "aiEndpoint -> port.List",
+        "sourceFile": "handler_ai.go",
+        "line": 103
+      },
+      {
+        "id": "dashboard-ai-provider-get",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider/get",
+        "handler": "aiEndpoint -> port.Get",
+        "sourceFile": "handler_ai.go",
+        "line": 107
+      },
+      {
+        "id": "dashboard-ai-provider-create",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider/create",
+        "handler": "aiEndpoint -> port.Create",
+        "sourceFile": "handler_ai.go",
+        "line": 111
+      },
+      {
+        "id": "dashboard-ai-provider-update",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider/update",
+        "handler": "aiEndpoint -> port.Update",
+        "sourceFile": "handler_ai.go",
+        "line": 115
+      },
+      {
+        "id": "dashboard-ai-provider-delete",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider/delete",
+        "handler": "aiEndpoint -> port.Delete",
+        "sourceFile": "handler_ai.go",
+        "line": 119
+      },
+      {
+        "id": "dashboard-ai-model-list",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/model/list",
+        "handler": "aiEndpoint -> port.ListModels",
+        "sourceFile": "handler_ai.go",
+        "line": 123
+      },
+      {
+        "id": "dashboard-ai-model-create",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/model/create",
+        "handler": "aiEndpoint -> port.CreateModel",
+        "sourceFile": "handler_ai.go",
+        "line": 127
+      },
+      {
+        "id": "dashboard-ai-model-update",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/model/update",
+        "handler": "aiEndpoint -> port.UpdateModel",
+        "sourceFile": "handler_ai.go",
+        "line": 131
+      },
+      {
+        "id": "dashboard-ai-credential-set",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/credential/set",
+        "handler": "aiEndpoint -> port.SetCredential",
+        "sourceFile": "handler_ai.go",
+        "line": 135
+      },
+      {
+        "id": "dashboard-ai-credential-delete",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/credential/delete",
+        "handler": "aiEndpoint -> port.DeleteCredential",
+        "sourceFile": "handler_ai.go",
+        "line": 139
+      },
+      {
+        "id": "dashboard-ai-credential-status",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/credential/status",
+        "handler": "aiEndpoint -> port.CredentialStatus",
+        "sourceFile": "handler_ai.go",
+        "line": 143
+      },
+      {
+        "id": "dashboard-ai-policy-get",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/policy/get",
+        "handler": "aiEndpoint -> port.Policy",
+        "sourceFile": "handler_ai.go",
+        "line": 147
+      },
+      {
+        "id": "dashboard-ai-policy-set",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/policy/set",
+        "handler": "aiEndpoint -> port.SetPolicy",
+        "sourceFile": "handler_ai.go",
+        "line": 151
+      },
+      {
+        "id": "dashboard-ai-access-get",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/access/get",
+        "handler": "aiEndpoint -> port.Access",
+        "sourceFile": "handler_ai.go",
+        "line": 155
+      },
+      {
+        "id": "dashboard-ai-access-set",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/access/set",
+        "handler": "aiEndpoint -> port.SetAccess",
+        "sourceFile": "handler_ai.go",
+        "line": 159
+      },
+      {
+        "id": "dashboard-ai-install-start",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/install/start",
+        "handler": "aiEndpoint -> port.Install",
+        "sourceFile": "handler_ai.go",
+        "line": 163
+      },
+      {
+        "id": "dashboard-ai-install-status",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/install/status",
+        "handler": "aiEndpoint -> port.InstallStatus",
+        "sourceFile": "handler_ai.go",
+        "line": 167
+      },
+      {
+        "id": "dashboard-ai-model-discover",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/model/discover",
+        "handler": "aiEndpoint -> port.Discover",
+        "sourceFile": "handler_ai.go",
+        "line": 171
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-list",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/list",
+        "handler": "pluginEndpoint -> port.ListPlugins",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 69
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-install-status",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/install/status",
+        "handler": "pluginEndpoint -> port.GetInstallJob",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 73
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-activate",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/activate",
+        "handler": "pluginEndpoint -> port.Activate",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 81
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-deactivate",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/deactivate",
+        "handler": "pluginEndpoint -> port.Deactivate",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 85
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-restart",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/restart",
+        "handler": "pluginEndpoint -> port.Restart",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 89
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-uninstall",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/uninstall",
+        "handler": "pluginEndpoint -> port.Uninstall",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 93
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-enrollment-issue",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/enrollment/issue",
+        "handler": "issueEnrollmentToken",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 97
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-enrollment-rotate",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/enrollment/rotate",
+        "handler": "rotateEnrollmentToken",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 101
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-enrollment-list",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/enrollment/list",
+        "handler": "listEnrollmentTokens",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 105
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-enrollment-revoke",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/enrollment/revoke",
+        "handler": "revokeEnrollmentToken",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 109
+      },
+      {
+        "id": "dashboard-ai-provider-plugin-upload",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/dashboard/api/ai/provider-plugin/install/upload",
+        "handler": "handleProviderPluginUpload",
+        "sourceFile": "handler_ai_plugin.go",
+        "line": 117
+      },
+      {
+        "id": "dashboard-agent-hooks-list",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/agent/hooks/list",
+        "handler": "stationHookEndpoint -> port.ListStationAgentHooks",
+        "sourceFile": "handler_agent_hooks.go",
+        "line": 43
+      },
+      {
+        "id": "dashboard-agent-hooks-put",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/agent/hooks/put",
+        "handler": "stationHookEndpoint -> port.PutStationAgentHook",
+        "sourceFile": "handler_agent_hooks.go",
+        "line": 47
+      },
+      {
+        "id": "dashboard-agent-hooks-delete",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/agent/hooks/delete",
+        "handler": "stationHookEndpoint -> port.DeleteStationAgentHook",
+        "sourceFile": "handler_agent_hooks.go",
+        "line": 51
+      },
+      {
+        "id": "dashboard-agent-hooks-runs",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/agent/hooks/runs",
+        "handler": "stationHookEndpoint -> port.ListStationAgentHookRuns",
+        "sourceFile": "handler_agent_hooks.go",
+        "line": 55
+      },
+      {
+        "id": "dashboard-federation-list",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/federation/list",
+        "handler": "federationEndpoint -> port.ListManagedFederations",
+        "sourceFile": "handler_federation.go",
+        "line": 34
+      },
+      {
+        "id": "dashboard-federation-stations",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/federation/stations",
+        "handler": "federationEndpoint -> port.ListManagedStations",
+        "sourceFile": "handler_federation.go",
+        "line": 38
+      },
+      {
+        "id": "dashboard-federation-create",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/federation/create",
+        "handler": "federationEndpoint -> port.CreateFederation",
+        "sourceFile": "handler_federation.go",
+        "line": 42
+      },
+      {
+        "id": "dashboard-federation-join",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/federation/join",
+        "handler": "federationEndpoint -> port.JoinFederation",
+        "sourceFile": "handler_federation.go",
+        "line": 46
+      },
+      {
+        "id": "dashboard-federation-leave",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/federation/leave",
+        "handler": "federationEndpoint -> port.LeaveFederation",
+        "sourceFile": "handler_federation.go",
+        "line": 50
+      },
+      {
+        "id": "dashboard-federation-delete",
+        "kind": "Typed",
+        "method": "POST",
+        "path": "/dashboard/api/federation/delete",
+        "handler": "federationEndpoint -> port.DeleteFederation",
+        "sourceFile": "handler_federation.go",
+        "line": 54
+      },
+      {
+        "id": "dashboard-assets",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard/assets/*filepath",
+        "handler": "handleStaticAsset",
+        "sourceFile": "embed.go",
+        "line": 30
+      },
+      {
+        "id": "dashboard-favicon",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard/favicon.ico",
+        "handler": "handleStaticFile",
+        "sourceFile": "embed.go",
+        "line": 32
+      },
+      {
+        "id": "dashboard-spa",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard/*filepath",
+        "handler": "handleSPAFallback",
+        "sourceFile": "embed.go",
+        "line": 34
+      },
+      {
+        "id": "dashboard-root",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/dashboard",
+        "handler": "handleSPAFallback",
+        "sourceFile": "embed.go",
+        "line": 36
+      }
+    ]
+  },
+  "tables": [
+    {
+      "struct": "DashboardAdmin",
+      "table": "dashboard_admins",
+      "sourceFile": "domain/model.go",
+      "structLine": 23,
+      "tableNameLine": 39,
+      "notes": "管理员聚合根；username 唯一索引，ptid 索引，软删除"
+    },
+    {
+      "struct": "DashboardSession",
+      "table": "dashboard_sessions",
+      "sourceFile": "domain/model.go",
+      "structLine": 55,
+      "tableNameLine": 68,
+      "notes": "Dashboard 管理端 JWT 会话；session_id 唯一索引，admin_id 索引"
+    },
+    {
+      "struct": "DashboardAuditLog",
+      "table": "dashboard_audit_logs",
+      "sourceFile": "domain/model.go",
+      "structLine": 76,
+      "tableNameLine": 88,
+      "notes": "管理员操作审计；action/created_at 索引"
+    }
+  ],
+  "migrations": [
+    {
+      "name": "infrastructure.MigrateDashboardPTIDColumn",
+      "sourceFile": "infrastructure/admin_repo.go",
+      "line": 19,
+      "calledFrom": "subserver.go Init L128",
+      "notes": "幂等 PTID 列迁移，有 TestMigrateDashboardPTIDColumnIsIdempotent"
+    },
+    {
+      "name": "GORM AutoMigrate",
+      "sourceFile": "subserver.go",
+      "line": 132,
+      "targets": [
+        "domain.DashboardAdmin",
+        "domain.DashboardSession",
+        "domain.DashboardAuditLog"
+      ]
+    }
+  ],
+  "externalPorts": [
+    {
+      "name": "agentservice.ProviderManagementPort",
+      "domain": "AI/provider 管理",
+      "evidence": "subserver.go:71,221；handler_ai.go aiHandlers() 20 条路由经 aiEndpoint 调用"
+    },
+    {
+      "name": "providerplugin.ControlPort",
+      "domain": "AI provider 插件生命周期与 enrollment",
+      "evidence": "subserver.go:72,226；handler_ai_plugin.go pluginHandlers() 11 条路由"
+    },
+    {
+      "name": "agentservice.StationAgentHookManagement",
+      "domain": "Agent hooks",
+      "evidence": "subserver.go:73,231；handler_agent_hooks.go 4 条路由"
+    },
+    {
+      "name": "federationdomain.ManagementPort",
+      "domain": "Federation 管理面",
+      "evidence": "subserver.go:74,236；handler_federation.go 6 条路由；另 import frame/core/plugin/native/federation (LocalIdentitySnapshot)"
+    },
+    {
+      "name": "frame/touch/accessgate (gate) + gatepb",
+      "domain": "Access gate 策略/邀请码",
+      "evidence": "handler.go:31-32；routeAccessPolicy/routeAccessInviteCodes 5 条路由，handler handleGet/UpdateAccessPolicy、List/Create/RevokeInviteCode"
+    },
+    {
+      "name": "frame/core/plugin/native/relay",
+      "domain": "Relay connection-material 与 attachments",
+      "evidence": "subserver.go:34,338-343 ConnectionMaterialIssuerSnapshot/AttachmentServiceSnapshot；handler.go:29；5 条 relay 路由"
+    },
+    {
+      "name": "application.FileServiceProvider (OSS 跨 SubServer 端口)",
+      "domain": "OSS 文件服务",
+      "evidence": "subserver.go:40-47,264-277 从名为 oss 的兄弟 SubServer 断言该端口；OSS 管理面 20 条路由在 handler.go"
+    },
+    {
+      "name": "frame/core/registry.Registry",
+      "domain": "节点/服务注册发现",
+      "evidence": "subserver.go:35,181,247 registry.GetDefaultRegistry，注入 OverviewService/NodesService"
+    },
+    {
+      "name": "frame/core/store (GetRDS)",
+      "domain": "Postgres/GORM 存储",
+      "evidence": "subserver.go:37,120 store.GetRDS；集群就绪探针 clusterreadiness.SharedPostgres(\"dashboard\") in main.go:169-172"
+    },
+    {
+      "name": "frame/core/auth.JWTProvider",
+      "domain": "Dashboard 管理员 JWT",
+      "evidence": "subserver.go:30,171 coreauth.NewJWTProvider(secret, ttl)；密钥来源 config -> PEERS_AUTH_SECRET -> 随机"
+    }
+  ],
+  "tests": {
+    "testFiles": 13,
+    "testFunctions": 90,
+    "files": [
+      {
+        "file": "application/auth_service_test.go",
+        "testFunctions": 6
+      },
+      {
+        "file": "application/oss_service_test.go",
+        "testFunctions": 39
+      },
+      {
+        "file": "domain/dto_test.go",
+        "testFunctions": 2
+      },
+      {
+        "file": "handler_actor_routes_test.go",
+        "testFunctions": 1
+      },
+      {
+        "file": "handler_ai_error_test.go",
+        "testFunctions": 4
+      },
+      {
+        "file": "handler_ai_plugin_test.go",
+        "testFunctions": 3
+      },
+      {
+        "file": "handler_ai_test.go",
+        "testFunctions": 1
+      },
+      {
+        "file": "handler_connection_material_test.go",
+        "testFunctions": 4
+      },
+      {
+        "file": "handler_federation_peer_routes_test.go",
+        "testFunctions": 1
+      },
+      {
+        "file": "handler_relay_attachments_test.go",
+        "testFunctions": 3
+      },
+      {
+        "file": "infrastructure/actor_query_repo_test.go",
+        "testFunctions": 2
+      },
+      {
+        "file": "infrastructure/admin_repo_test.go",
+        "testFunctions": 1
+      },
+      {
+        "file": "infrastructure/oss_repo_test.go",
+        "testFunctions": 23
+      }
+    ]
+  },
+  "verification": {
+    "command": "go test ./subserver/dashboard/...",
+    "cwd": "/Users/bytedance/Documents/Projects/peers-touch/peers-social/apps/station/app",
+    "executedAgainst": "源仓 peers-social working tree @ e7c6cb1fcfa3acf3294badc2f856ed26cba0ba4d（只读，未修改源文件）",
+    "shellTimeoutMs": 600000,
+    "exitCode": 0,
+    "result": {
+      "passedPackages": 4,
+      "failedPackages": 0,
+      "lines": [
+        "ok  \tgithub.com/peers-labs/peers-touch/station/app/subserver/dashboard\t3.592s",
+        "ok  \tgithub.com/peers-labs/peers-touch/station/app/subserver/dashboard/application\t5.490s",
+        "ok  \tgithub.com/peers-labs/peers-touch/station/app/subserver/dashboard/domain\t1.970s",
+        "ok  \tgithub.com/peers-labs/peers-touch/station/app/subserver/dashboard/infrastructure\t1.692s"
+      ]
+    },
+    "snapshotStandaloneBuild": "未在 peers-plugins 执行 go build/test：目标仓不是 Go module（无 go.mod），且快照刻意排除 web/ 导致 embed.go 的 //go:embed web/dist 无目录可嵌入；这不代表源码在原 module 外构建通过"
+  },
+  "postImportSync": [
+    {
+      "date": "2026-12-20",
+      "sourceCommit": "59b754a5b8ce61e9868d4833c42a065a31daf344",
+      "change": "nodes_repo.go degrades to an empty persisted-peer projection when optional legacy touch_peer/touch_peer_address tables are absent; nodes_repo_test.go adds SQLite regression coverage.",
+      "reason": "Live fedlab-a legacy GET /dashboard/api/nodes returned 500 because touch_peer was absent while touch_peer_address existed.",
+      "parity": "verify-source-parity.mjs reports 43/43 files matching after sync",
+      "tests": "go test ./subserver/dashboard/... ./subserver/extensibility/gateway/... -count=1 passed"
+    },
+    {
+      "date": "2026-12-20",
+      "sourceCommit": "35e967ed5b95a0d747f4bf95e700d31f82f63d89",
+      "change": "Add OSSObjectPathRequest and bind GET/PATCH/DELETE /oss/objects/:id through typed request fields instead of EmptyRequest/pathParam; fixes live 400 Invalid request format on object detail.",
+      "reason": "Real read-only probe against fedlab-a returned 400 for GET /dashboard/api/oss/objects/:id because the TypedHandler rejected the unknown :id path field while decoding into EmptyRequest.",
+      "parity": "verify-source-parity.mjs reports 43/43 files matching after sync",
+      "tests": "go test ./subserver/dashboard/... ./subserver/extensibility/gateway/... -count=1 passed"
+    }
+  ],
+  "nextSlices": [
+    "按 official-applet-architecture-contract 将扁平包拆为 domain（model/auth/dto/errors/oss 纯模型）、application（auth/overview/actor/chat_debug/storage/nodes/oss 服务与端口接口）、infrastructure（GORM repo、MigrateDashboardPTIDColumn、store/registry 适配）、transport（HTTP handler、middleware、路由常量、embed 静态资源）四层",
+    "新增 stationadapter：实现 server.Subserver（当前 subserver.go 的 Init/Start/Stop/Handlers 生命周期），把对 agentservice/providerplugin/federation/native relay/native federation/accessgate/registry/store 的直接依赖收敛为适配器与端口注入",
+    "新增 standalone 形态：自带 go.mod 或独立 module 边界、配置加载（sub_dashboard.yml.example 对应的 Config）、DB 初始化与最小 main，使 Dashboard 可脱离 Station 主程序构建运行",
+    "Station 主程序 apps/station/app/main.go 改为只挂载 stationadapter（WithSubServer(\"dashboard\", stationadapter.New...)），删除/迁出 subserver/dashboard 内的实现归属，保留 clusterreadiness.SharedPostgres(\"dashboard\") 探针",
+    "前端产物与 go:embed 关系重划：原 applets/peers.dashboard/web React 副本已删除，权威 Station 的 subserver/dashboard/web 与 embed.go 也已移除；需要在 transport 或 stationadapter 定义新的前端资产来源（ReactLynx main.web.bundle 的构建期拷贝/独立 embed 资产包或纯 BFF 形态），消除旧 embed.go 对同目录 web/dist 的硬耦合",
+    "在 peers-plugins 建立 Go module 或明确 vendor/替换策略后，为快照补齐独立 go test 基线与 CI；在此之前以 peers-social Station module 内 go test 为唯一权威验证",
+    "迁移期间保持 package 名与 import 路径不改；搬迁提交同时更新 README/manifest 的 sourceCommit 与 verification 字段"
+  ]
+}

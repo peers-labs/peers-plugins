@@ -48,7 +48,15 @@
     "admin.plugins.read",
     "admin.plugins.install",
     "admin.plugins.uninstall",
-    "admin.gateway.revoke"
+    "admin.gateway.revoke",
+    "admin.dashboard.read",
+    "admin.dashboard.actor.repair",
+    "admin.dashboard.relay.manage",
+    "admin.dashboard.access_gate.manage",
+    "admin.dashboard.security.manage",
+    "admin.dashboard.federation.manage",
+    "admin.dashboard.ai.manage",
+    "admin.dashboard.oss.manage"
   ],
   "services": [
     {
@@ -64,7 +72,51 @@
         "/api/v1/extensibility/plugins",
         "/api/v1/extensibility/plugins/install",
         "/api/v1/extensibility/plugins/uninstall",
-        "/api/v1/extensibility/revocations"
+        "/api/v1/extensibility/revocations",
+        "/api/v1/extensibility/dashboard/overview/stats",
+        "/api/v1/extensibility/dashboard/overview/recent-actors",
+        "/api/v1/extensibility/dashboard/overview/recent-audit-logs",
+        "/api/v1/extensibility/dashboard/actors",
+        "/api/v1/extensibility/dashboard/actors/repair",
+        "/api/v1/extensibility/dashboard/sessions/active",
+        "/api/v1/extensibility/dashboard/system/subservers",
+        "/api/v1/extensibility/dashboard/system/info",
+        "/api/v1/extensibility/dashboard/storage/info",
+        "/api/v1/extensibility/dashboard/audit-logs",
+        "/api/v1/extensibility/dashboard/transport/friend-chat-stats",
+        "/api/v1/extensibility/dashboard/relay/attachments",
+        "/api/v1/extensibility/dashboard/relay/attachments/import",
+        "/api/v1/extensibility/dashboard/relay/attachments/delete",
+        "/api/v1/extensibility/dashboard/relay/attachments/retry",
+        "/api/v1/extensibility/dashboard/access-gates/policy",
+        "/api/v1/extensibility/dashboard/access-gates/invite-codes",
+        "/api/v1/extensibility/dashboard/access-gates/invite-codes/create",
+        "/api/v1/extensibility/dashboard/access-gates/invite-codes/revoke",
+        "/api/v1/extensibility/dashboard/security/owners",
+        "/api/v1/extensibility/dashboard/security/owners/add",
+        "/api/v1/extensibility/dashboard/security/owners/remove",
+        "/api/v1/extensibility/dashboard/federation/list",
+        "/api/v1/extensibility/dashboard/federation/stations",
+        "/api/v1/extensibility/dashboard/federation/create",
+        "/api/v1/extensibility/dashboard/federation/join",
+        "/api/v1/extensibility/dashboard/federation/leave",
+        "/api/v1/extensibility/dashboard/federation/delete",
+        "/api/v1/extensibility/dashboard/ai/providers",
+        "/api/v1/extensibility/dashboard/ai/providers/create",
+        "/api/v1/extensibility/dashboard/ai/providers/update",
+        "/api/v1/extensibility/dashboard/ai/providers/delete",
+        "/api/v1/extensibility/dashboard/ai/credentials/set",
+        "/api/v1/extensibility/dashboard/ai/credentials/delete",
+        "/api/v1/extensibility/dashboard/ai/models/create",
+        "/api/v1/extensibility/dashboard/ai/policy/set",
+        "/api/v1/extensibility/dashboard/ai/access/set",
+        "/api/v1/extensibility/dashboard/oss/buckets",
+        "/api/v1/extensibility/dashboard/oss/buckets/create",
+        "/api/v1/extensibility/dashboard/oss/buckets/delete",
+        "/api/v1/extensibility/dashboard/oss/upload",
+        "/api/v1/extensibility/dashboard/oss/usage",
+        "/api/v1/extensibility/dashboard/oss/audit",
+        "/api/v1/extensibility/dashboard/nodes"
       ],
       "publicPathPrefix": "/api/v1/extensibility",
       "stationPathPrefix": "/api/v1/extensibility",
@@ -84,14 +136,22 @@
       "admin.plugins.read",
       "admin.plugins.install",
       "admin.plugins.uninstall",
-      "admin.gateway.revoke"
+      "admin.gateway.revoke",
+      "admin.dashboard.read",
+      "admin.dashboard.actor.repair",
+      "admin.dashboard.relay.manage",
+      "admin.dashboard.access_gate.manage",
+      "admin.dashboard.security.manage",
+      "admin.dashboard.federation.manage",
+      "admin.dashboard.ai.manage",
+      "admin.dashboard.oss.manage"
     ]
   },
   "integrity": {
     "algorithm": "sha256",
     "files": {
-      "main.lynx.bundle": "sha256:62feac830415da9482cd33e77e7da987367a6b7dfd930e6d3fcd5040e03f6412",
-      "main.web.bundle": "sha256:abd011337f645be1fb744e9f0583388bed6cbb480963107abf872d203692c029"
+      "main.lynx.bundle": "sha256:bf7bdd37f91c36193df7c62eea303a6188c06911adee150f53bc30d5ba5bfdc0",
+      "main.web.bundle": "sha256:95dd08f6b8acbb1150c98cd101339606d1223d289731edde318b1de1cf0f1540"
     }
   }
 }

@@ -16,6 +16,7 @@
     "admin.plugins.read",
     "admin.plugins.install",
     "admin.plugins.uninstall",
-    "admin.gateway.revoke"
+    "admin.gateway.revoke",
+    "admin.dashboard.read"
   ]
 }
