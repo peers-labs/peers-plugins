@@ -15,6 +15,7 @@
 
 import { useEffect, useState } from '@lynx-js/react';
 import { ScrollView } from '@lynx-js/lynx-ui';
+import { sdk, type IdentityInfo } from '@peers-touch/applet-sdk';
 
 import {
   DASHBOARD_ROUTE_CATALOG,
@@ -264,6 +265,41 @@ function MigrationSlicePanel({ entry }: { entry: DashboardRouteEntry }) {
   );
 }
 
+function shortSubject(subject: string): string {
+  const parts = subject.split(':');
+  const name = parts.length >= 4 ? parts[parts.length - 2] : '';
+  const tail = parts[parts.length - 1] ?? subject;
+  return name ? `${name}·${tail.slice(0, 6)}` : tail.slice(0, 10);
+}
+
+// Display-only identity chip. The host resolves/verifies the peers-touch
+// identity; this never authorizes anything and stays silent when the host has
+// no bound identity (e.g. standalone dev harness).
+function IdentityChip() {
+  const [identity, setIdentity] = useState<IdentityInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    sdk.identity
+      .get()
+      .then((value) => {
+        if (alive) setIdentity(value);
+      })
+      .catch(() => {
+        /* host without identity capability: render nothing */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!identity || !identity.subject) return null;
+  const role = identity.role ? `${identity.role} · ` : '';
+  return (
+    <text style={fdStyles.brandSubtitle}>
+      {`${role}${shortSubject(identity.subject)}`}
+    </text>
+  );
+}
+
 export function FullDashboardApp({ backend }: FullDashboardAppProps) {
   const [activeId, setActiveId] = useState<string>(DASHBOARD_ROUTE_CATALOG[0].id);
   const activeEntry = findRouteEntry(activeId) ?? DASHBOARD_ROUTE_CATALOG[0];
@@ -275,6 +311,7 @@ export function FullDashboardApp({ backend }: FullDashboardAppProps) {
         <text style={fdStyles.brandSubtitle}>
           {'ReactLynx rewrite · Station gateway read model'}
         </text>
+        <IdentityChip />
       </view>
 
       <ScrollView
