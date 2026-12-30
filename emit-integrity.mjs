@@ -22,6 +22,7 @@ const packages = [
   'storefront',
   'applets/peers.hello',
   'applets/peers.dashboard',
+  'applets/plugin-tester',
 ];
 
 const ENTRIES = ['main.lynx.bundle', 'main.web.bundle'];

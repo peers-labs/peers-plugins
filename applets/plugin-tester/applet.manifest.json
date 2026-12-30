@@ -1,0 +1,51 @@
+{
+  "id": "peers.plugin-tester",
+  "name": "Plugin Tester",
+  "description": "Official capability harness for exercising the Peers Touch applet bridge: context, system info, storage, clipboard, calendar and Host UI feedback. Install on demand for acceptance and integration testing.",
+  "author": "Peers Touch",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "minPlatformVersion": "0.1.0",
+  "targets": [
+    "desktop",
+    "web"
+  ],
+  "entries": {
+    "lynx": "main.web.bundle"
+  },
+  "load": {
+    "desktop": {
+      "type": "lynx-web",
+      "entry": "main.web.bundle"
+    },
+    "web": {
+      "type": "lynx-web",
+      "entry": "main.web.bundle"
+    }
+  },
+  "bridge": {
+    "protocol": "peers-touch.applet.bridge",
+    "version": "1.0.0"
+  },
+  "permissions": [
+    "lifecycle.reportReady",
+    "app.getContext",
+    "system.getInfo",
+    "storage.get",
+    "storage.set",
+    "clipboard.setText",
+    "calendar.events.list",
+    "calendar.events.create",
+    "ui.showToast",
+    "ui.showModal"
+  ],
+  "capabilities": [],
+  "services": [],
+  "skills": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "files": {
+      "main.web.bundle": "sha256:5b35dc7e0ac94d2c28c6727bac9267a266bd6165cd698a702e6ad51b6236d180"
+    }
+  }
+}
