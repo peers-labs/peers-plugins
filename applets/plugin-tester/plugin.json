@@ -1,0 +1,20 @@
+{
+  "schema": "peers.plugin/v1",
+  "id": "peers.plugin-tester",
+  "type": "applet",
+  "name": "Plugin Tester",
+  "description": "Official capability harness for exercising the Peers Touch applet bridge: context, system info, storage, clipboard, calendar and Host UI feedback. Install on demand for acceptance and integration testing.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [{ "name": "Peers Touch" }],
+  "icon": "icon.png",
+  "platforms": ["desktop", "web"],
+  "tags": ["official", "testing", "acceptance", "developer"],
+  "runtime": { "kind": "lynx" },
+  "release": {
+    "manifest": "manifest.json",
+    "compatManifest": "applet.json",
+    "entry": "main.web.bundle"
+  },
+  "capabilities": []
+}
